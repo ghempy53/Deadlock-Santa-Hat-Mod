@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.vpk filter=lfs diff=lfs merge=lfs -text
+*.jpg binary
+*.png binary
+*.mp4 binary

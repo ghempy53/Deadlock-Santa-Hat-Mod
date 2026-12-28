@@ -1,0 +1,26 @@
+# Only the current player package belongs in Git.
+*.vpk
+!/deadlock-santa-hats-r6-final.vpk
+
+# Local inputs, extracted resources and generated previews
+private/
+build/
+*.zip
+*.vmdl_c
+*.vdata_c
+*.vpcf_c
+*.vmat_c
+*.vtex_c
+*.vnmclip_c
+*.vnmskel_c
+*.glb
+*.gltf
+*.dylib
+*.so
+
+# Local tools and editors
+.venv/
+.tools/
+__pycache__/
+*.pyc
+.DS_Store
