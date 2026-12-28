@@ -1,0 +1,171 @@
+{
+  "utility_turret": {
+    "path": "models/heroes_wip/mcginnis/turret/turret.vmdl_c",
+    "sha256": "08e71cc20c131b61cf43f55e68bdcdba60a43fd16b74ae117aa80176a2e9bdc9",
+    "bone": "camera_flap",
+    "profile": "standard",
+    "center": [
+      16.92,
+      0,
+      65.44
+    ],
+    "radii": [
+      4.76,
+      6.18,
+      5.65
+    ],
+    "angles": [
+      -8,
+      0,
+      -3
+    ],
+    "fall": -105,
+    "travel": 2.1,
+    "reach": 0.74,
+    "relief": [
+      [
+        [
+          -3.6,
+          0,
+          -0.72
+        ],
+        [
+          4.9,
+          4,
+          3.75
+        ],
+        [
+          0.18,
+          0,
+          2.11
+        ]
+      ]
+    ]
+  },
+  "utility_nibbler": {
+    "path": "models/heroes_wip/ratking/ratking_minion_nibbler.vmdl_c",
+    "sha256": "ab111b9a1f01c613dfa2fe03a34e00916deb681b72a01e7646689a04b1d4e81e",
+    "profile": "standard",
+    "center": [
+      6.97,
+      0,
+      1.69
+    ],
+    "angles": [
+      13,
+      27,
+      -2
+    ],
+    "fall": -174,
+    "radii": [
+      1.17,
+      0.84,
+      1.22
+    ],
+    "bone": "nibbler_head_0",
+    "reach": 0.26,
+    "lift": 0.12,
+    "travel": 0.27
+  },
+  "utility_rabbit": {
+    "path": "models/abilities/rabbit/rabbit.vmdl_c",
+    "sha256": "311080548cee246013eab5c9cf7498b00975bda1427a3584edcd941d28e08e3d",
+    "bone": "Head",
+    "center": [
+      4.2,
+      0,
+      68.2
+    ],
+    "profile": "standard",
+    "radii": [
+      7.8,
+      6.4,
+      7.5
+    ],
+    "angles": [
+      18,
+      0,
+      -2
+    ],
+    "fall": -81,
+    "rigid": true,
+    "reach": 0.77
+  },
+  "utility_assistant": {
+    "path": "models/abilities/magician_cloneturret_model.vmdl_c",
+    "sha256": "3f46029d5523d46869b29c0f0418d67b099a950abc4a0264bcafd02582f27426",
+    "bone": "head",
+    "center": [
+      1.75,
+      0.9,
+      87.05
+    ],
+    "profile": "standard",
+    "radii": [
+      7.33,
+      6.95,
+      6.7
+    ],
+    "angles": [
+      -10,
+      106,
+      -5
+    ],
+    "fall": 116,
+    "travel": 2.42,
+    "reach": 1.0,
+    "relief": [
+      [
+        [
+          -1.65,
+          -5.7,
+          2.65
+        ],
+        [
+          4.5,
+          4.6,
+          5.8
+        ],
+        [
+          -0.76,
+          3.55,
+          1.73
+        ]
+      ],
+      [
+        [
+          -4.0,
+          4.0,
+          1.0
+        ],
+        [
+          4.0,
+          4.0,
+          5.0
+        ],
+        [
+          -0.75,
+          0.6,
+          1.0
+        ]
+      ],
+      [
+        [
+          0.0,
+          -4.2,
+          2.2
+        ],
+        [
+          3.3,
+          3.2,
+          4.5
+        ],
+        [
+          0.35,
+          0.7,
+          0.5
+        ]
+      ]
+    ]
+  }
+}

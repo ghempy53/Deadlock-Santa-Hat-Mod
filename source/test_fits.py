@@ -1,0 +1,162 @@
+"""Exercise the reviewed fits with the same mesh generator used by the packer."""
+import json
+import math
+from pathlib import Path
+import unittest
+
+import numpy as np
+import drape
+import hat
+import placement
+import skin
+import build
+
+
+class FitTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        root = Path(__file__).parent
+        cls.old = json.loads((root/'fits-r3.json').read_text())
+        cls.forms = json.loads((root/"forms.json").read_text())
+        cls.current = json.loads((root/'fits.json').read_text())
+
+    def test_preserved_fits(self):
+        for hero in ('hero_fencer', 'hero_baba', 'hero_punkgoat', 'hero_viscous', 'hero_frank'):
+            with self.subTest(hero=hero):
+                fit = self.current[hero]
+                self.assertEqual({k:v for k,v in fit.items() if k!='inflated'}, self.old[hero])
+                vs,ts = hat.mesh(fit['profile'])
+                before = drape.apply(vs, ts, self.old[hero])
+                after = drape.apply(vs, ts, fit)
+                self.assertEqual(before, after)
+
+    def test_swing_preserves_cuff_and_pom_shape(self):
+        # Move the free end in the chosen direction without dragging the brim.
+        fit = self.current['hero_fencer']
+        vs, ts = hat.mesh(fit['profile'])
+        before = np.array(drape.apply(vs, ts, fit))
+        after = np.array(drape.apply(vs, ts, dict(fit, reach=1.5, lift=-.6)))
+        n = len(hat._crown(fit['profile']).points)
+        m = len(hat._pom(fit['profile']).points)
+        np.testing.assert_array_equal(before[n:-m,:3], after[n:-m,:3])
+        angle = math.radians(fit['fall'])
+        delta = [1.5*math.cos(angle),1.5*math.sin(angle),-.6]
+        np.testing.assert_allclose(before[-m:,:3]+delta, after[-m:,:3], atol=1e-7)
+        np.testing.assert_array_equal(before[:,6:], after[:,6:])
+
+    def test_round_six_placement(self):
+        previous = json.loads(Path(__file__).with_name('fits-r5.json').read_text())
+        for key in ('fencer', 'baba', 'punkgoat', 'viscous', 'frank'):
+            self.assertEqual(self.current['hero_'+key],previous['hero_'+key])
+        self.assertLess(self.current['hero_lash']['fall']*previous['hero_lash']['fall'],0)
+        self.assertLess(self.current['hero_viper']['center'][0],
+                        previous['hero_viper']['center'][0]-2)
+        self.assertEqual(self.current['hero_ratking']['mouse'],previous['hero_ratking']['mouse'])
+        self.assertLess(self.current['hero_orion']['owl']['travel'],previous['hero_orion']['owl']['travel'])
+
+    def test_seven_intact(self):
+        self.assertFalse(hasattr(skin,'REMOVE'))
+        self.assertEqual(self.current['hero_gigawatt']['bone'],'head')
+
+    def test_rear_view(self):
+        for hero in ('ghost','unicorn','bookworm','priest','hornet'):
+            key = 'hero_'+hero
+            self.assertLess(self.old[key]['fall']*self.current[key]['fall'],0)
+        for hero in ('ratking','werewolf','tengu'):
+            self.assertGreater(abs(self.current['hero_'+hero]['fall']),140)
+        self.assertLess(self.current['hero_forge']['center'][2],self.old['hero_forge']['center'][2])
+
+    def test_alternate_visibility(self):
+        for hero,key,bone,mask in [('hero_forge','carry','turret_carry_0',16),
+                                   ('hero_orion','owl','owl_head_0',2048),
+                                   ('hero_viscous','inflated','inflated_center',2)]:
+            extra = self.current[hero][key]
+            self.assertEqual((extra['bone'],extra['mask']),(bone,mask))
+            meta = dict(m_meshGroups=['body']+['off']*(mask.bit_length()-2)+[skin.ALT_GROUPS['_'+key]],
+                        m_refMeshGroupMasks=[1,mask],m_nDefaultMeshGroupMask=1)
+            self.assertEqual(skin.cap_group(meta),1)
+            self.assertEqual(skin.cap_group(meta,'_'+key),mask)
+            meta['m_nDefaultMeshGroupMask'] |= mask
+            with self.assertRaises(ValueError):
+                skin.cap_group(meta,'_'+key)
+        def group(*groups):
+            return skin.cap_group(dict(m_meshGroups=list(groups),m_refMeshGroupMasks=[1]))
+        self.assertEqual(group('body','off','default_@2_#&shadow_form'),5)
+        self.assertEqual(group('body','off','head_@0_#&base','head_@1_#&head_ui','head_@2_#&no_head'),12)
+
+    def test_mina_and_mirage(self):
+        self.assertEqual(self.current['hero_vampirebat']['fall'],180)
+        row = self.current['hero_mirage']
+        vertices,faces=hat.mesh(row['profile'])
+        points=np.array(drape.apply(vertices,faces,row))
+        band=points[len(hat._crown(row['profile']).points):-len(hat._pom(row['profile']).points)]
+        middle=band[np.abs(band[:,1])<1.7]
+        self.assertLess(middle[middle[:,0]<-3.,2].min(),91.)
+        self.assertGreater(middle[middle[:,0]>-1.,2].min(),91.)
+        self.assertGreater(row['travel'],0)
+
+    def test_one_mouse(self):
+        row = self.current['hero_ratking']
+        mice = [f for k,f in skin.placements(row) if f['bone'].startswith('minion')]
+        self.assertEqual(len(mice),1)
+        self.assertEqual(mice[0]['mask'],63)
+
+    def test_form_rigs(self):
+        self.assertEqual(set(self.forms),set(build.FORMS))
+        self.assertEqual(self.forms['form_silver']['fall'],self.current['hero_werewolf']['fall'])
+        self.assertEqual(self.forms['form_nano']['bone'],'cat_head')
+        self.assertEqual(self.forms['form_orion']['bone'],self.current['hero_orion']['owl']['bone'])
+        self.assertEqual([k for k,f in self.forms.items() if f.get('rigid')],['form_orion'])
+
+    def test_all_falls(self):
+        self.assertEqual(set(self.old), set(self.current))
+        variants = {fit['profile'] for fit in self.current.values()}
+        meshes = {profile:hat.mesh(profile) for profile in variants}
+        count = 0
+        for hero,row in {**self.current,**self.forms}.items():
+            for suffix,fit in skin.placements(row):
+                with self.subTest(hero=hero+suffix):
+                    vs,ts = meshes[fit['profile']]
+                    vertices = drape.apply(vs,ts,fit)
+                    _,tip = placement.anchor_points(vertices,ts,fit)
+                    x,y,_ = (a-b for a,b in zip(tip,fit['center']))
+                    angle = math.degrees(math.atan2(y,x))
+                    if suffix!="_carry":
+                        self.assertTrue(75 < abs(angle) <= 180)
+                    self.assertAlmostEqual(math.remainder(angle-fit["fall"],360),0,places=5)
+                    v = np.array(vertices)
+                    self.assertTrue(np.isfinite(v).all())
+                    faces = v[np.array(ts)[:,:3]]
+                    points = faces[:,:,:3]
+                    n = np.cross(points[:,1]-points[:,0],points[:,2]-points[:,0])
+                    self.assertGreater((n[:,None,:]*faces[:,:,3:6]).sum(axis=2).min(),0)
+                    count += 1
+        self.assertEqual(count,53)
+
+    def test_bebop_brim(self):
+        fit = self.current['hero_bebop']
+        v,t = hat.mesh('bebop')
+        pose = np.array(drape.apply(v,t,fit))[:,:3]-fit['center']
+        band = pose[len(hat._crown('bebop').points):-len(hat._pom('bebop').points)]
+        # The fur stays above the optics and dips along the side plates.
+        front = band[(band[:,0]>6) & (abs(band[:,1])<2.)]
+        side = band[abs(band[:,1])>5.]
+        self.assertGreater(front[:,2].min()-side[:,2].min(),.9)
+        self.assertLess(band[:,0].max(),8.2)
+        self.assertLess(abs(band[:,1]).max(),6.15)
+
+    def test_celeste_brim(self):
+        fit = self.current['hero_unicorn']
+        v,t = hat.mesh(fit['profile'])
+        pose = np.array(drape.apply(v,t,fit))
+        # In this bind pose the center of the front edge clears her horn
+        # and the back rises above the ribbon. The side still hugs the hair.
+        front = pose[(pose[:,0]>2) & (abs(pose[:,1])<1.2)]
+        back = pose[(pose[:,0]<-3.2) & (abs(pose[:,1])<2.2)]
+        side = pose[abs(pose[:,1])>5]
+        self.assertGreater(front[:,2].min()-side[:,2].min(),1.5)
+        self.assertGreater(back[:,2].min()-side[:,2].min(),2.0)
+
+
+if __name__=='__main__':
+    unittest.main()

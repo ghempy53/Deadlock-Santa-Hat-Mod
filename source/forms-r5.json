@@ -1,0 +1,94 @@
+{
+  "form_silver": {
+    "path": "models/heroes_wip/werewolf/transform/werewolf_transform.vmdl_c",
+    "sha256": "ddbb4cc76a3725754e01a11621755705f37e5403f860517721b1d465f717e0c8",
+    "bone": "head",
+    "profile": "standard",
+    "center": [
+      23.4,
+      0.0,
+      120.1
+    ],
+    "radii": [
+      10.9,
+      10.85,
+      11.4
+    ],
+    "angles": [
+      22.0,
+      132.0,
+      -2.0
+    ],
+    "fall": -145.0,
+    "travel": 2.15
+  },
+  "form_orion": {
+    "path": "models/heroes_staging/grey_talon/grey_talon_owl.vmdl_c",
+    "sha256": "9062a3105ad3af4430a02ad59388a7e955586961e4ccc86a2c705a2e85414e62",
+    "bone": "owl_head_0",
+    "profile": "standard",
+    "center": [
+      9.985647,
+      -1e-06,
+      40.220416
+    ],
+    "radii": [
+      5.190681,
+      5.051147,
+      6.083702
+    ],
+    "angles": [
+      -49.749263,
+      1.999969,
+      -0.999547
+    ],
+    "fall": 127.076108,
+    "rigid": true
+  },
+  "form_baba": {
+    "path": "models/heroes_wip/baba/baba_pigeon_transform.vmdl_c",
+    "sha256": "2176e4702dd866df7d938c2d6ebe9b8a183a79748cc4fe2acf1c53b31427f771",
+    "bone": "pigeon_torso_3",
+    "profile": "standard",
+    "radii": [
+      2.17,
+      1.93,
+      1.99
+    ],
+    "center": [
+      0.42,
+      0,
+      15.63
+    ],
+    "angles": [
+      -15,
+      0,
+      -1
+    ],
+    "fall": -106,
+    "travel": 0.76
+  },
+  "form_nano": {
+    "path": "models/abilities/nano_catform_model.vmdl_c",
+    "sha256": "865a5e08109f1b35a85c5a1b42d139537036d334045b8ab29615b355fa80d3f6",
+    "bone": "cat_head",
+    "profile": "standard",
+    "center": [
+      26.75,
+      0,
+      36.45
+    ],
+    "radii": [
+      3.62,
+      3.24,
+      3.9
+    ],
+    "angles": [
+      5,
+      0,
+      5
+    ],
+    "fall": -164,
+    "travel": 0.85
+  }
+}

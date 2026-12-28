@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Santa Hats · Hero model export</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#122023;color:#eee6d6;font:16px/1.55 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center}
+main{width:min(910px,94vw);padding:30px 0}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #405254;padding-bottom:16px;gap:12px;color:#dac7a1;font:700 12px system-ui;letter-spacing:.16em;text-transform:uppercase}
+section{display:grid;grid-template-columns:1.42fr 1fr;gap:30px;margin:38px 0 26px;align-items:center}h1{font:normal clamp(36px,5vw,56px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:0 0 25px}p{margin:11px 0}b{color:#f4ce92}img{width:100%;border-radius:6px}button,a{background:#f8d7a3;font:bold 16px system-ui;text-decoration:none;border:0;border-radius:5px;cursor:pointer;color:#1c2423;padding:14px 21px;display:inline-block;margin:10px 8px 0 0}button:hover,a:hover{background:#ffe5c1}button:disabled{opacity:.55}small{color:#b7c8c5;display:block;font-size:14px}footer{border-top:1px solid #405254;padding-top:15px}progress{accent-color:#f6c579;width:100%}#status{color:#e8ddcc;overflow-wrap:anywhere}
+[hidden]{display:none}details{font-size:14px;color:#c5d1cb;overflow-wrap:anywhere}summary{cursor:pointer;margin-top:14px}pre{white-space:pre-wrap;font-size:12px}@media(max-width:710px){section{display:block}img{display:none}}
+</style>
+<main>
+<header><span>Deadlock &nbsp; / &nbsp; Santa Hats</span><span>File picker &nbsp; · &nbsp; v2</span></header>
+<section>
+<div>
+<h1>Export hero models</h1>
+<p>In Steam, right-click <b>Deadlock</b> and choose <b>Manage → Browse local files</b>. Open <b>game → citadel</b>.</p>
+<p>In the file picker below, open that same folder and press <b>Ctrl+A</b> to select the VPK files together. Click <b>Open</b>. Include <b>pak01_dir.vpk</b> and the numbered files.</p>
+<input id="picked" type="file" accept=".vpk" multiple hidden>
+<button id="choose">Choose VPK files</button>
+<a id="save" hidden download="deadlock-hero-models.zip">Save hero ZIP</a>
+</div><img alt="Original Santa hat model preview" src="data:image/jpeg;base64,@@IMAGE@@">
+</section>
+<progress id="bar" hidden></progress>
+<p id="status" role="status">You can also drag the VPK files onto this window. No folder access is needed.</p>
+<footer><small>Read-only access. The page finds model paths from your installed roster. It saves only those models and roster data. Nothing is uploaded or installed. Keep the ZIP private and outside the game folder.</small>
+<details><summary>Files included</summary><pre id="files"></pre></details></footer>
+</main>
+<script>
+@@READER@@
+@@PATHS@@
+</script>
+<script>
+const rosterPath='scripts/heroes.vdata_c';
+const el = id => document.getElementById(id);
+el('files').textContent = 'The list will appear after you select the game archives.';
+function makeZip(entries) {
+    const local = [], directory = [];
+    let pos = 0, dirBytes = 0;
+    function header(bytes, signature, fields) {
+        const view = new DataView(new ArrayBuffer(bytes));
+        view.setUint32(0,signature,true);
+        for (const [i,n,w] of fields) {
+            if(w===4) view.setUint32(i,n,true);
+            else view.setUint16(i,n,true);
+        }
+        return view.buffer;
+    }
+    for(const [path, data] of entries) {
+        const name = new TextEncoder().encode(path), n = data.byteLength;
+        const fields = [[4,20],[12,33],[14,Vpk.crc32(data),4],[18,n,4],[22,n,4],[26,name.length]];
+        local.push(header(30,0x04034b50,fields), name, data);
+        directory.push(header(46,0x02014b50,[[4,20],...fields.map(([i,x,w])=>[i+2,x,w]),[42,pos,4]]),name);
+        pos += 30 + name.length + n;
+        dirBytes += 46 + name.length;
+    }
+    const end=header(22,0x06054b50,[[8,entries.size],[10,entries.size],[12,dirBytes,4],[16,pos,4]]);
+    return new Blob([...local,...directory,end],{type:'application/zip'});
+}
+async function collect(getFile,report) {
+    const game=await Vpk.open(getFile, 'pak01_dir.vpk', new Set(['vmdl_c','vdata_c'])), entries=new Map(), missing=[];
+    const index=new Set(game.paths);
+    if(!index.has(rosterPath)) throw Error('The roster is missing. Select the VPK files directly inside Deadlock’s game\\citadel folder.');
+    const roster=await game.read(rosterPath);
+    entries.set(rosterPath,roster);
+    const found=heroPaths(roster);
+    const expected=Object.values(@@ROSTER@@);
+    // Use the released subset only when the entire pinned roster matches.
+    // Different folders, aliases or a new roster call for the installed references.
+    const paths=(Vpk.crc32(roster)===0x9e7589bb && expected.every(x=>found.includes(x) && index.has(x))) ? expected : found;
+    if(paths.length>200 || !paths.length) throw Error('The installed roster format could not be read.');
+    let total=0;
+    for(const path of paths) {
+        if(!/^models\/[A-Za-z0-9_./ -]+\.vmdl_c$/.test(path) || path.includes('..')) throw Error('Unexpected model name.');
+        if (!index.has(path)) {missing.push(path);continue;}
+        const data=await game.read(path);
+        total+=data.length;
+        if(total>800000000) throw Error('Unexpected model size. Stopping before exporting.');
+        if(data.length<16 || data[4]!==12 || data[5]!==0) throw Error('Unexpected game file format in '+path);
+        entries.set(path,data);
+        report(entries.size-1,path,paths.length);
+    }
+    if(entries.size<2) throw Error('Could not locate hero models. Select Deadlock’s game\\citadel files.');
+    return {blob:makeZip(entries), missing, included:Array.from(entries.keys())};
+}
+let lastUrl;
+async function exportFrom(picked) {
+    const button=el('choose'), status=el('status'), save=el('save'), bar=el('bar');
+    if(button.disabled) return;
+    el('picked').disabled=button.disabled=true;
+    save.hidden=bar.hidden=true;
+    if(lastUrl) URL.revokeObjectURL(lastUrl);
+    el('files').textContent='';
+    try {
+        const getFile=async name=>{
+            if(!/^pak01_(dir|[0-9]+)\.vpk$/.test(name)) throw Error('Unexpected filename.');
+            if(!picked.has(name)) throw Error('Missing '+name+'. Select all the pak01_*.vpk files at once in game\\citadel.');
+            return picked.get(name);
+        };
+        status.textContent='Reading the local game index…';
+        bar.hidden=false;bar.value=0;
+        const result=await collect(getFile,(count,path,total)=>{
+            bar.max=total;bar.value=count;status.textContent='Reading '+path;
+        });
+        lastUrl=URL.createObjectURL(result.blob);
+        save.href=lastUrl;
+        save.hidden=false;
+        button.textContent='Select again';
+        const count=result.included.length-1;
+        el('files').textContent=result.included.join('\\n');
+        status.textContent=count+' model files and the roster passed the file checks. Save the ZIP ('+Math.ceil(result.blob.size/1048576)+' MB) in your private build folder.';
+        if(result.missing.length) el('files').textContent+='\\n\\nReferenced but absent in this archive\\n'+result.missing.join('\\n');
+    } catch(e) {
+        status.textContent=e.message;
+    } finally {el('picked').disabled=button.disabled=false;bar.hidden=true;}
+}
+function selectFiles(list) {
+    const files=new Map(Array.from(list, f=>[f.name.toLowerCase(),f]));
+    if(files.size) exportFrom(files);
+}
+el('choose').onclick=()=>el('picked').click();
+el('picked').onchange=event=>{
+    selectFiles(event.target.files);
+    event.target.value='';
+};
+document.ondragover=event=>event.preventDefault();
+document.ondrop=event=>{event.preventDefault();selectFiles(event.dataTransfer.files);};
+</script></html>
