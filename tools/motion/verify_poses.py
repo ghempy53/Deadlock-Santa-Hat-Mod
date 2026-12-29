@@ -59,15 +59,21 @@ CASES = {
 # seated crown crossings as well, so a change cannot simply hide them in the base.
 EXPOSURE_LIMITS = {
     # Total velvet, total fur, rear velvet, rear fur. Keep Ivy's velvet check.
-    ('hero_bebop', 'ability_generic_cast'): (1191., 554., 475., 60.),
-    ('hero_nano', 'jump_start'): (176., 657., 93., 75.),
+    ('hero_bebop', 'ability_generic_cast'): (1142., 554., 449., 60.),
+    ('hero_nano', 'jump_start'): (168., 657., 91., 75.),
     ('hero_tengu', 'zipline_loop'): (0., np.inf, 0., np.inf),
 }
 # Total object crossing, rear three, worst instant, worst rear instant.
 # Include seven intermediate samples per interval to catch brief peaks.
 OBJECT_LIMITS = {
-    ('hero_bebop', 'ability_generic_cast'): (12660., 3950., 110., 39.),
-    ('hero_nano', 'jump_start'): (1886., 1076., 60., 24.),
+    ('hero_bebop', 'ability_generic_cast'): (12256., 3742., 102., 38.),
+    ('hero_nano', 'jump_start'): (1834., 1062., 59.2, 23.5),
+}
+# A smaller overall crossing can still hide a worse puncture in the velvet.
+# Limit the visible stud or ear total and peak separately over the same poses.
+DETAIL_LIMITS = {
+    'hero_bebop': (67., 19.5),
+    'hero_nano': (108., 18.),
 }
 STRESS = {key for key, _ in EXPOSURE_LIMITS} | {'hero_mirage', 'hero_bookworm', 'hero_necro', 'hero_nurse'}
 
@@ -162,9 +168,10 @@ def frames(doc, read, clip, divisions=1):
 
 
 def scene(doc, read, active, suffix='', key=None):
-    selected = []
+    selected, ears = [], []
     joints = [doc['nodes'][j]['name'] for j in doc['skins'][0]['joints']]
     shoulder = np.array([name.startswith(('shoulder', 'armUpperAtClavicle')) for name in joints])
+    ear = np.array([name.startswith(('cat_ear_0_', 'cat_ear_1_')) for name in joints])
     vertices, triangles, influences = [], [], []
     offset = 0
     cap = None
@@ -200,6 +207,8 @@ def scene(doc, read, active, suffix='', key=None):
                 selected.append(influence[faces[live]].mean(axis=1) > .5)
             elif key == 'hero_nano':
                 selected.append(np.full(live.sum(), name == 'cat_v2'))
+                influence = (ear[joint] * weight).sum(axis=1)
+                ears.append(influence[faces[live]].max(axis=1) > .01)
             for ids, w in zip(joint.T, weight.T):
                 idx = np.flatnonzero(w)
                 if len(idx):
@@ -216,12 +225,23 @@ def scene(doc, read, active, suffix='', key=None):
             body[idx] += weights * np.einsum('ijk,ik->ij', transform[joints, :3], pos[idx])
         return body
 
-    return cap, faces, deform, np.concatenate(selected) if selected else None
+    obstacle = np.concatenate(selected) if selected else None
+    return cap, faces, deform, obstacle, np.concatenate(ears) if ears else None
+
+
+def stud_faces(body, faces, shoulder, center):
+    """Locate the cap and shaft on the retracted plate at the last cast key."""
+    # Identify the stud once in head space, then track the same triangles.
+    xyz = body[faces].mean(axis=1) - center
+    radial = np.linalg.norm(xyz[:, :2] - [2.56, 1.74], axis=1)
+    stud = shoulder & (xyz[:, 2] > 7.3) & (radial < 1.5)
+    check(stud.sum() == 144, 'Review the shoulder stud selection')
+    return stud
 
 
 def check_weapon(doc, read, clip, joints, bind, head, cap, moving, pivot, tip, travel, weights):
     """Stress the optional front gun separately from the normal cast geometry."""
-    _, faces, deform, _ = scene(doc, read, {'bebop_gun_front_model'})
+    _, faces, deform, _, _ = scene(doc, read, {'bebop_gun_front_model'})
     trials = [cap]
     for angle in np.arange(48) * np.pi / 24:
         delta = rotation(pivot, tip, travel, angle) - np.eye(3)
@@ -258,7 +278,7 @@ def audit(package, folder, key, fit):
     if group:
         active.add(group)
         fit = dict(skin.placements(fit))[suffix]
-    cap, faces, deform, selected = scene(doc, read, active, suffix, key)
+    cap, faces, deform, selected, ears = scene(doc, read, active, suffix, key)
     # Match exported positions, vertex order, swing weights and packed triangles.
     cap = cap[:, [2, 0, 1]] / .0254
     check_skin(content, ctrl, fit, suffix, cap)
@@ -293,6 +313,16 @@ def audit(package, folder, key, fit):
             yield key + ' front gun'
         poses = frames(doc, read, clips[label], divisions)
         check(len(poses) == (count-1)*divisions+1, 'Unexpected key count for '+label)
+        if target:
+            detail = np.zeros(len(poses))
+            if key == 'hero_bebop':
+                final = poses[-1, joints] @ bind
+                body = deform(np.linalg.inv(final[head]) @ final)[:, [2, 0, 1]] / .0254
+                mask = stud_faces(body, faces, selected, fit['center'])
+            else:
+                check(ears is not None and ears.sum() == 1405 and selected[ears].all(),
+                      'Review the shoulder cat ear selection')
+                mask = ears
         intermediate = intermediate_forced = 0
         collisions = pom_hits = face_hits = 0
         forced = forced_pom = worst_sum = 0
@@ -316,6 +346,8 @@ def audit(package, folder, key, fit):
                         lengths[index] += exposure.projected(full, hat, cap[crossing], rays)
                     if target and index > 0:
                         obstacle[i, index-1] = exposure.projected(full, hat, cap[crossing], rays, selected)
+                    if target and index == 1:
+                        detail[i] = exposure.projected(full, hat, cap[crossing], rays, mask).sum()
             if not outside.all():
                 tree = Tree(body[faces[~outside]])
                 hits = tree.hit(cap, moving) >= 0
@@ -346,7 +378,16 @@ def audit(package, folder, key, fit):
                   flush=True)
             rear = lengths[:, 3:6]
             totals = (lengths[:2].sum(), lengths[2].sum(), rear[:2].sum(), rear[2].sum())
+        failed_detail = False
         if target:
+            total, peak = DETAIL_LIMITS[key]
+            failed_detail = detail.sum() > total or detail.max() > peak
+            if key == 'hero_bebop':
+                # Keep the retracted stud out of the velvet at every authored key.
+                failed_detail |= detail[::divisions].any()
+            print(key, label, 'stud' if key == 'hero_bebop' else 'ears',
+                  'fixed velvet total and peak', np.round([detail.sum(), detail.max()], 2),
+                  'peak index', detail.argmax(), 'affected times', np.count_nonzero(detail), flush=True)
             all_views = obstacle.sum(axis=(1, 2))
             rear_views = obstacle[:, :, 3:6].sum(axis=(1, 2))
             measured = (all_views.sum(), rear_views.sum(), all_views.max(), rear_views.max())
@@ -354,7 +395,7 @@ def audit(package, folder, key, fit):
                   'peak indices', all_views.argmax(), rear_views.argmax(),
                   'key-only velvet and fur', obstacle[::divisions].sum(axis=(0, 2)).round(2),
                   flush=True)
-        if (collisions or forced or intermediate or intermediate_forced
+        if (failed_detail or collisions or forced or intermediate or intermediate_forced
                 or (target and any(a > b for a, b in zip(measured, target)))
                 or (limit is not None and any(a > b for a, b in zip(totals, limit)))):
             yield key + suffix + ' ' + label

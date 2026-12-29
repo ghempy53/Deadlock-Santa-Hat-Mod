@@ -182,6 +182,54 @@ def _calico_seat(x, y, z, v, center, fur):
     return x, y, z
 
 
+def _shoulder_fold(x, y, z, center, row):
+    """Ease the fixed crown forward over the plate, below the hinge."""
+    if not 6 <= row <= 9:
+        return x, y, z
+    smooth = hat._smooth
+    dx, dy = x-center[0], y-center[1]
+    w = smooth((row-5.)/3.)
+    side = smooth((dy-.5)/1.9)
+    if row == 9:
+        # Leave the stud pocket open at full retraction.
+        side *= 1.-smooth((dx-1.)/1.8)
+    back = smooth((1.6-dx)/2.6)*smooth((1.-dy)/2.)
+    x += .4*w*side
+    y += w*(.7*back-.65*side)
+
+    # Tip the opposite fold across the stud's path between keys 11 and 12.
+    if row >= 8:
+        fold = smooth((dx+1.)/2.)*smooth(5.-dx)*smooth((-dy-1.3)/2.5)
+        front = smooth((dx-1.)/2.8)
+        if row == 8:
+            x -= .7*fold
+            y += fold*(-.65+1.45*front)
+            z += fold*(-.35+.55*front)
+        else:
+            x += .4*fold
+            y += fold*(-.65+.1*front)
+            z += fold*(.05+.5*front)
+    return x, y, z
+
+
+def _ear_fold(x, y, z, center, row, u):
+    """Shape the fixed side where the cat passes through at takeoff."""
+    side = hat._smooth((u-.35)/.07)*hat._smooth((.65-u)/.07)
+    dx = x-center[0]
+    arch = side*exp(-((dx+1.)/1.75)**2)
+    if row == 7:
+        y += .08*arch - .32*side*exp(-((dx+4.2)/2.1)**2)
+        z -= .05*arch
+    elif row == 8:
+        y -= .12*arch
+        z += .4*side*exp(-((dx-1.35)/1.75)**2)
+    elif row == 9:
+        x += .12*arch
+        y += .25*arch
+        z += .32*arch
+    return x, y, z
+
+
 def _cast_clearance(x, y, z, center, v, fur):
     # Keep room for the retracting stud near the top. Lift the seated
     # velvet over the shoulder and taper the fur more gently at the back.
@@ -194,6 +242,7 @@ def _cast_clearance(x, y, z, center, v, fur):
         y += w*(.85*smooth((cy-y-1.)/3.4)*smooth(9.-27.*v)
                 + .18*smooth((y-cy+1.)/3.))
         z += .91*smooth((5.-h)/3.2)
+        x, y, z = _shoulder_fold(x, y, z, center, round(v*(len(hat._CUTS)+1)))
     else:
         rear = smooth((cx-x-1.)/3.6)*smooth((cy-y+1.)/3.2)
         x += .20*rear - .035*(x-cx)
@@ -241,6 +290,7 @@ def _jump_clearance(x, y, z, u, v, center, fur):
             if row == 8:
                 y += .53*face-.28*side*smooth((-dx-1.)/3.)
                 z += .8*face
+            x, y, z = _ear_fold(x, y, z, center, row, u)
     return x, y, z
 
 

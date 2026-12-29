@@ -293,6 +293,22 @@ class FitTests(unittest.TestCase):
                 rows = np.rint(new[:split, 7]*(len(hat._CUTS)+1))
                 self.assertLessEqual(rows[moved[:split]].max(), 9)
 
+    def test_cast_stud_and_jump_ears_change_only_fixed_velvet(self):
+        for key, adjust, first in [('hero_bebop', '_shoulder_fold', 6), ('hero_nano', '_ear_fold', 7)]:
+            with self.subTest(hero=key):
+                fit = self.current[key]
+                profile = fit['profile']
+                mesh = hat.mesh(profile)
+                with patch.object(tailor, adjust, lambda x, y, z, *_: (x, y, z)):
+                    old = np.asarray(drape.apply(*mesh, fit))
+                new = np.asarray(drape.apply(*mesh, fit))
+                moved = np.any(new[:, :3] != old[:, :3], axis=1)
+                split = len(hat._crown(profile).points)
+                np.testing.assert_array_equal(new[split:], old[split:])
+                self.assertFalse(moved[np.rint(255*np.array(hat.weights(profile))) > 0].any())
+                rows = np.rint(new[moved, 7]*(len(hat._CUTS)+1))
+                self.assertEqual(set(rows), set(range(first, 10)))
+
     def test_bebop_brim(self):
         fit = self.current['hero_bebop']
         v,t = hat.mesh('bebop')

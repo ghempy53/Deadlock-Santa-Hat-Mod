@@ -4,17 +4,17 @@
 
 A Deadlock mod jollifying everything possible in the game with Santa hats!
 
-**R12 · Windows playtest needed**
+**R13 · Windows playtest needed**
 
 One cosmetic package covers all 44 heroes in the supported roster, including separate fits for Mo and Krill. Look for tiny hats on McGinnis’s turret, Rat King’s biting mouse, Sinclair’s rabbit and Spectral Assistant, and Solomon’s chess pieces.
 
-R12 changes only Bebop’s and Calico’s hats. The new brims and lower folds reduce clipping in Bebop’s cast and Calico’s jump. The shoulder plate and cat’s ears can still come through the velvet briefly. Skins that replace the same models can conflict.
+R13 adjusts only the red folds on Bebop’s and Calico’s hats. The shoulder stud shows less during Bebop’s cast. A small patch of ear above the cat’s head is less visible during Calico’s jump. The shoulder can still hide the brim, and the main ear still shows at takeoff. Skins that replace the same models can conflict.
 
 <br clear="right">
 
 ## Install on Windows
 
-1. Open [deadlock-santa-hats-r12.vpk](deadlock-santa-hats-r12.vpk) and choose **Download raw file**. The full file is **279,865,373 bytes**. A tiny text file is a Git LFS pointer and will not load.
+1. Open [deadlock-santa-hats-r13.vpk](deadlock-santa-hats-r13.vpk) and choose **Download raw file**. The full file is **279,865,373 bytes**. A tiny text file is a Git LFS pointer and will not load.
 2. Close Deadlock. In Steam, right-click Deadlock and choose **Manage → Browse local files**. Open `game\citadel\addons` in your existing mod setup.
 3. Move older Santa Hats packages outside the loaded folders for rollback. Put this VPK in your previous Santa Hats slot. Keep other mods in their own slots.
 4. In a private Sandbox, watch Calico’s hat from behind as she jumps. Check whether the cat’s ear shows through the red fabric at takeoff. If the hat covers her face or exposes her bun, restore the previous package.

@@ -6,9 +6,11 @@ The [player guide](../README.md) covers installation. The [build guide](../tools
 
 ## Current review
 
-R12 changes only Bebop’s and Calico’s primary hats. See [the results for both moves](validation.md#cast-and-jump). R11 at `367a4bd` is the verified rollback. The player merges and installs manually. Verify the merged download before recommending it.
+R13 changes only Bebop’s and Calico’s primary hats. See [the results for both moves](validation.md#cast-and-jump). R12 at `a9425d0` is the verified rollback. The player merges and installs manually. Verify the merged download before recommending it.
 
-The [two local adjustments](../source/tailor.py) use the existing `cinch` and `side_fold` fits. The cast adjustment lifts the lower velvet and narrows the cuff. The jump adjustment reshapes the cat side of the fold and the roll below it. Leave the first weighted ring and the pom in place. Check the silhouette and the amount of ear showing at takeoff as well as the projected length of each crossing. Inspect the intervals between animation keys, especially the first jump interval and the cast between keys 11 and 12.
+The [fixed folds](../source/tailor.py) follow the existing `cinch` and `side_fold` fits. Bebop’s `_shoulder_fold` eases rows 6–9 around the shoulder and leaves a pocket for the stud at full retraction. Calico’s `_ear_fold` shapes rows 7–9 over the cat. Preserve the cuff, weighted rows, pom and stock meshes. Only the normals and tangents of a shared edge may follow a neighboring fixed row.
+
+Check the stud between cast keys 11 and 12 and again at the final key. At jump takeoff, inspect the large ear at time zero separately from the smaller fleck at 1/60 second. A higher arch hid the first ear but increased the crossing just afterward. The [motion checks](../tools/motion/README.md#visible-intersections) measure both the small features and the whole obstacle. Keep the side and rear views together when judging the result.
 
 ## Where to make a change
 
