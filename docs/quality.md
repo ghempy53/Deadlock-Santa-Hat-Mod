@@ -1,12 +1,12 @@
-# Santa Hats R9 · Fit review
+# Santa Hats R10 · Fit review
 
-**89 of 92 attachments reached 9.5 in offline review.** 3 remain below target. The 16 additional mesh presets share their parent fit and are excluded from this count. [Verification and limits](validation.md) give the evidence behind the ratings.
+**92 of 92 attachments reached 9.5 in offline review.** The 16 additional mesh presets share their parent fit and are excluded from this count. [Verification and limits](validation.md) give the evidence behind the ratings.
 
 Each category is out of 10. Violet defines the visual 10. Overall is a separate artistic assessment of the silhouette, integration and movement, with extra weight on visible defects. A score of 9 indicates a good fit with a repeatable compromise. Scores below 9 flag a conspicuous concern in that category. Preservation scores reflect the structural audit against the original models, allowing only reviewed headwear masks.
 
 Hair includes nearby ears, equipment or the mounting surface. Orbit rates visible clipping around the static fit. View estimates rear visibility in a studio camera. Motion covers sampled clearance or rigid binding. None of these scores establishes live gameplay quality.
 
-The **Contacts** column lists neutral crossings, crossings including forced swing limits and total sampled times, in that order. It covers the loose fold and pom. Several poses can come from one gesture. Some tests force hidden helpers into view, so the counts cannot predict how often clipping appears during play. The board study covers all active pieces together.
+The **Contacts** column gives the number of sampled times with neutral contact, the number with contact including forced swings and the total times checked. It covers the loose fold and pom. Fixed velvet, fur and the separate dense regression checks are described in the findings and [validation report](validation.md). Several poses can come from one gesture. Some tests force hidden helpers into view, so the counts cannot predict how often clipping appears during play. The board study covers all active pieces together.
 
 ## Roster
 
@@ -15,9 +15,9 @@ The **Contacts** column lists neutral crossings, crossings including forced swin
 | Abrams | 9.7 | 9.5 | 9.6 | 9.6 | 10 | 9.5 | 9.7 | 9.6 | 0 / 0 / 88 | More lift clears the collar even at the sampled swing limits. The inner roll covers the nape. |
 | Apollo | 9.6 | 9.6 | 9.9 | 9.4 | 10 | 9.9 | 9.1 | 9.6 | 0 / 57 / 57 | Approved longer swing remains visible. Six of 128 fixed-head tests touch the body at high travel. |
 | Baba | 9.6 | 9.6 | 9.6 | 9.6 | 10 | 9.7 | 9.4 | 9.5 | 0 / 3 / 67 | Lined the brow and raised the fold above the collar. All 121 idle keys clear at neutral. Three forced contacts remain in the broader sample. |
-| Bebop | 9.6 | 9.7 | 9.5 | 9.6 | 10 | 9.6 | 9.1 | **9.4** | 9 / 9 / 110 | Both optics stay clear at full detail. The pom clears the cast, but the shoulder pad crosses the fold at 18 of 21 keys. Lining can show through the distant eye opening. |
+| Bebop | 9.6 | 9.7 | 9.4 | 9.6 | 10 | 9.6 | 9.5 | 9.5 | 0 / 0 / 110 | The taller bend clears the stud and optional gun. The plate still crosses fixed velvet during a cast. Both optics stay clear up close. A distant eye opening can show lining. |
 | Billy | 9.6 | 9.6 | 9.7 | 9.4 | 10 | 9.7 | 9.7 | 9.6 | 0 / 0 / 45 | Lined the ear gap and moved the pom behind the horn. Horns remain visible through the crown. All 128 swing samples clear at full travel. |
-| Calico | 9.7 | 9.7 | 9.5 | 9.6 | 10 | 9.5 | 9.2 | **9.4** | 3 / 3 / 110 | Bun stays covered in both presets. Slides and the cast clear. The shoulder cat still crosses the fold at 7 of 21 jump keys. |
+| Calico | 9.7 | 9.7 | 9.5 | 9.6 | 10 | 9.6 | 9.5 | 9.5 | 0 / 0 / 110 | The new side fold clears the cat in the jump and keeps the bun covered in both presets. An ear can still emerge through fixed cloth at takeoff. |
 | Celeste | 9.7 | 9.6 | 9.6 | 9.6 | 10 | 9.5 | 9.3 | 9.5 | 0 / 11 / 65 | Reshaped the fold beside the ponytail. The horn and ribbon remain clear through 103 neutral zipline keys. Forced swings still reach the body. |
 | Deadman Danny | 9.6 | 9.6 | 9.5 | 9.6 | 10 | 9.3 | 9.5 | 9.5 | 0 / 5 / 51 | Shaped the fold around the collar. Tether poses stay clear at neutral swing. At oblique rear angles a shoulder spike can hide the pom. |
 | Drifter | 9.6 | 9.6 | 9.5 | 9.6 | 10 | 9.5 | 9.3 | 9.5 | 0 / 13 / 60 | Rearward fold clears all 69 neutral zipline keys in the detailed replay. Extreme swings can reach the arm. |
@@ -27,7 +27,7 @@ The **Contacts** column lists neutral crossings, crossings including forced swin
 | Haze | 9.7 | 9.6 | 9.7 | 9.6 | 10 | 9.7 | 9.8 | 9.7 | 0 / 0 / 88 | Rolled the rear lining into the smoke opening. Live smoke opacity remains unknown. |
 | Holliday | 9.7 | 9.6 | 9.7 | 9.6 | 10 | 9.6 | 9.4 | 9.6 | 0 / 1 / 99 | Cowboy hat replaced. The cuff leaves room for both earrings. One forced swing contact. |
 | Infernus | 9.7 | 9.5 | 9.6 | 9.6 | 10 | 9.5 | 9.4 | 9.5 | 1 / 1 / 34 | Cuff now turns under the temple and the fold gives the hand more room. One sampled emote contact. Flame hair can hide the rear edge. |
-| Ivy | 9.6 | 9.6 | 9.5 | 9.6 | 10 | 9.1 | 9 | **9.4** | 11 / 11 / 108 | Slide recovery and jump start clear. Wings still hide the pom and cross the crown at all 33 zipline keys, with 42% fewer intersecting triangles. |
+| Ivy | 9.6 | 9.6 | 9.4 | 9.6 | 10 | 9.2 | 9.6 | 9.5 | 0 / 0 / 108 | The low side fold clears the wings during slide recovery and zipline travel. The wings can still hide the pom from behind. Swing is shorter. |
 | Kelvin | 9.6 | 9.6 | 9.6 | 9.6 | 10 | 9.4 | 9.2 | 9.5 | 0 / 10 / 90 | Deeper roll and raised side fall. The denser skating check still shows two light contacts. |
 | Krill | 9.6 | 9.5 | 9.6 | 9.6 | 10 | 9.6 | 9.8 | 9.6 | 0 / 0 / 110 | The fold now falls away from Mo’s chain. All 19 sand throw keys clear, including the forced swing trials. |
 | Lady Geist | 9.6 | 9.5 | 9.7 | 9.5 | 10 | 9.6 | 9.4 | 9.5 | 1 / 1 / 110 | Asymmetric lift follows the swept hair. One slide recovery contact. |

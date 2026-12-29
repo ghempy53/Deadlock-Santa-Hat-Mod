@@ -1,8 +1,9 @@
-"""Replay neutral-swing regressions on models from a packaged VPK.
+"""Replay animation and swing regressions on models from a packaged VPK.
 
 Only the named full-body, non-additive clips are evaluated.
 Helpers are evaluated with their body group plus the default body.
-This checks the animation geometry before any dynamic spring displacement.
+Use neutral swing throughout. Also test 12 full excursions at each key time
+on the three R10 fits. These extremes are not a simulation of the solver.
 """
 import argparse
 import json
@@ -14,13 +15,19 @@ import tempfile
 
 import numpy as np
 
-from verify_swing import Models, Tree, check, check_skin, kvread, s2, skin, template
+import exposure
+
+from verify_swing import Models, Tree, check, check_skin, kvread, mechanism, rotation, s2, skin, template
 
 
 # Counts use the union of key times across channels. Missing frames must fail.
 CASES = {
     'hero_baba': {'outofcombat_stand_idle': 121},
-    'hero_bebop': {'ability_generic_cast': 21},
+    'hero_bebop': {
+        'ability_generic_cast': 21, 'primary_run_n': 21, 'jump_start': 27, 'slide_getup': 25,
+        'slide_forward': 61, 'zipline_loop': 61, 'primary_stand_idle': 121, 'turn_180_l': 17,
+        'bebop_ability_uppercut_02': 39, 'ui_hero_select': 201,
+    },
     'hero_forge': {'hero_pose': 4},
     'hero_krill': {'ability_throw_sand': 19},
     'hero_orion': {'ability_guided_arrow_fire': 19},
@@ -29,22 +36,29 @@ CASES = {
     'hero_viscous': {'zipline_loop': 100},
     'hero_drifter': {'zipline_tmp': 69},
     'hero_dynamo': {'zipline_loop': 117},
-    'hero_nano': {'slide_forward': 41, 'slide_getup': 19, 'ability_generic_cast': 26,
-                  'jump_start': 21},
+    'hero_nano': {
+        'primary_stand_idle': 96, 'primary_run_n': 20, 'jump_start': 21, 'slide_forward': 41,
+        'slide_getup': 19, 'zipline_loop': 51, 'turn_180_l': 38, 'ability_idle': 96,
+        'ability_generic_cast': 26, 'ui_hero_select': 96,
+    },
     'hero_nurse': {'zipline_attached_loop1': 89, 'zipline_attached_start': 66,
                    'zipline_attached_loop2': 89},
-    'hero_tengu': {'jump_start': 25, 'slide_getup': 21, 'zipline_loop': 33},
+    'hero_tengu': {
+        'primary_run_n': 19, 'turn_90_l': 21, 'zipline_loop': 33, 'slide_forward': 11,
+        'slide_getup': 21, 'primary_stand_idle': 61, 'jump_start': 25, 'ability_true_form': 49,
+        'stone_form_cast': 9, 'ui_hero_select': 51,
+    },
     'hero_unicorn': {'zipline_attached_loop': 103},
 }
 
-# Limits on affected key times and summed intersecting moving triangles.
-# The pad, shoulder cat and wings still cross the fold. Pom contacts fail
-# separately even when the crown is already in contact at the same key.
-FOLD_LIMITS = {
-    ('hero_bebop', 'ability_generic_cast'): (18, 1882),
-    ('hero_nano', 'jump_start'): (7, 175),
-    ('hero_tengu', 'zipline_loop'): (33, 5584),
+# No moving contacts are allowed. Compare the visible length of the remaining
+# seated crown crossings as well, so a change cannot simply hide them in the base.
+EXPOSURE_LIMITS = {
+    ('hero_bebop', 'ability_generic_cast'): 1440.,
+    ('hero_nano', 'jump_start'): 247.,
+    ('hero_tengu', 'zipline_loop'): 0.,
 }
+STRESS = {key for key, _ in EXPOSURE_LIMITS}
 
 # Include the parent and equipment even when the helper is normally hidden.
 HELPERS = {
@@ -82,7 +96,7 @@ def export(folder, source, stem, clips):
     return doc, read
 
 
-def frames(doc, read, clip):
+def frames(doc, read, clip, divisions=1):
     """Interpolate translation and scale linearly, and rotate on the shorter arc."""
     nodes = doc['nodes']
     check(all('matrix' not in node for node in nodes), 'Expected TRS nodes')
@@ -95,6 +109,9 @@ def frames(doc, read, clip):
         check(np.all(np.diff(times) > 0), 'Unordered times')
         channels.append((target['node'], target['path'], times, read(sampler['output']).astype(float)))
     clock = np.unique(np.concatenate([ts for _, _, ts, _ in channels]))
+    if divisions > 1:
+        subkeys = clock[:-1, None] + np.diff(clock)[:, None] * np.arange(divisions) / divisions
+        clock = np.append(subkeys.ravel(), clock[-1])
     values = {}
     for field, default in [('translation', [0]*3), ('rotation', [0, 0, 0, 1]), ('scale', [1]*3)]:
         bind = np.array([node.get(field, default) for node in nodes], dtype=float)
@@ -182,6 +199,31 @@ def scene(doc, read, active, suffix=''):
     return cap, faces, deform
 
 
+def check_weapon(doc, read, clip, joints, bind, head, cap, moving, pivot, tip, travel, weights):
+    """Stress the optional front gun separately from the normal cast geometry."""
+    _, faces, deform = scene(doc, read, {'bebop_gun_front_model'})
+    trials = [cap]
+    for angle in np.arange(48) * np.pi / 24:
+        delta = rotation(pivot, tip, travel, angle) - np.eye(3)
+        trials.append(cap + weights * ((cap - pivot) @ delta.T))
+    points = np.stack(trials)[:, np.unique(moving)]
+    lo, hi = points.min((0, 1)), points.max((0, 1))
+    poses = frames(doc, read, clip, 32)
+    check(len(poses) == 641, 'Missing front gun cast samples')
+    contacts = 0
+    for pose in poses:
+        transforms = pose[joints] @ bind
+        body = deform(np.linalg.inv(transforms[head]) @ transforms)[:, [2, 0, 1]] / .0254
+        code = (body < lo).astype(np.uint8) + 2*(body > hi).astype(np.uint8)
+        outside = np.bitwise_and.reduce(code[faces], axis=1).any(axis=1)
+        if not outside.all():
+            tree = Tree(body[faces[~outside]])
+            contacts += int(any((tree.hit(p, moving) >= 0).any() for p in trials))
+    print('Bebop optional front gun:', contacts, 'affected times in', len(poses),
+          'cast poses at neutral and 48 full swings', flush=True)
+    return contacts
+
+
 def audit(package, folder, key, fit):
     source = package.read(fit['path'])
     content = list(s2.blocks(source))
@@ -204,33 +246,79 @@ def audit(package, folder, key, fit):
     joints = skeleton['joints']
     head = [doc['nodes'][j]['name'] for j in joints].index(fit['bone'])
     bind = read(skeleton['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1)
-    vertices, _, crown, _, pom, weights = template(fit['profile'])
+    vertices, _, crown, band, pom, weights = template(fit['profile'])
     check(len(vertices) == len(cap), 'Review cap topology')
-    moving = np.vstack((crown[weights[crown, 0].max(axis=1) > .01], pom))
-    points = cap[np.unique(moving)]
-    lo, hi = points.min(0), points.max(0)
+    mobile = weights[crown, 0].max(axis=1) > .01
+    moving = np.vstack((crown[mobile], pom))
+    fixed = crown[~mobile]
+    hat = Tree(cap[np.vstack((crown, band, pom))])
+    swings = []
+    if key in STRESS:
+        pivot, tip, travel, _ = mechanism(kvread.loads(blocks['PHYS'])['m_pFeModel'], suffix)
+        for angle in np.arange(12) * np.pi / 6:
+            delta = rotation(pivot, tip, travel, angle) - np.eye(3)
+            swings.append(cap + weights * ((cap - pivot) @ delta.T))
+    points = np.stack([cap, *swings])[:, np.unique(moving)]
+    lo, hi = points.min((0, 1)), points.max((0, 1))
     clips = {a['name']: a for a in doc['animations']}
     check(clips.keys() == CASES[key].keys(), 'Missing animation')
     for label, count in CASES[key].items():
-        poses = frames(doc, read, clips[label])
-        check(len(poses) == count, 'Unexpected key count for '+label)
+        # The pad also sweeps across the hat between two authored poses.
+        divisions = 8 if (key, label) == ('hero_bebop', 'ability_generic_cast') else 1
+        if divisions > 1 and check_weapon(doc, read, clips[label], joints, bind, head, cap,
+                                          moving, pivot, tip, travel, weights):
+            yield key + ' front gun'
+        poses = frames(doc, read, clips[label], divisions)
+        check(len(poses) == (count-1)*divisions+1, 'Unexpected key count for '+label)
+        intermediate = intermediate_forced = 0
         collisions = pom_hits = face_hits = 0
-        for pose in poses:
+        forced = forced_pom = worst_sum = 0
+        lengths = np.zeros((2, 8))
+        limit = EXPOSURE_LIMITS.get((key, label))
+        for i, pose in enumerate(poses):
             transforms = pose[joints] @ bind
             body = deform(np.linalg.inv(transforms[head]) @ transforms)[:, [2, 0, 1]] / .0254
             # Exclude triangles entirely outside the moving part's bounding box.
             code = (body < lo).astype(np.uint8) + 2*(body > hi).astype(np.uint8)
             outside = np.bitwise_and.reduce(code[faces], axis=1).any(axis=1)
+            if limit is not None and i % divisions == 0:
+                # Off-screen intersections can be hidden by unrelated equipment.
+                # Use the whole posed body as an occluder, including the cat.
+                full = Tree(body[faces])
+                rays = exposure.views(transforms[head])
+                for index, group in enumerate((moving, fixed)):
+                    crossing = group[full.hit(cap, group) >= 0]
+                    lengths[index] += exposure.projected(full, hat, cap[crossing], rays)
             if not outside.all():
                 tree = Tree(body[faces[~outside]])
                 hits = tree.hit(cap, moving) >= 0
+                trials = [tree.hit(p, moving) >= 0 for p in swings]
+                if i % divisions:
+                    intermediate += int(hits.any())
+                    intermediate_forced += int(np.any(trials))
+                    continue
                 collisions += int(hits.any())
                 face_hits += int(hits.sum())
                 pom_hits += int(hits[-len(pom):].any())
+                if swings:
+                    trials = np.vstack(trials)
+                    forced += int(trials.any())
+                    forced_pom += int(trials[:, -len(pom):].any())
+                    worst_sum += int(trials.sum(axis=1).max())
+        if swings:
+            print(key + suffix, label, forced, 'forced contacts,', forced_pom,
+                  'forced pom keys,', worst_sum, 'summed worst counts', flush=True)
         print(key + suffix, label, collisions, 'moving contacts,', pom_hits,
               'pom contacts in', count, 'key times,', face_hits, 'triangle crossings', flush=True)
-        max_keys, max_faces = FOLD_LIMITS.get((key, label), (0, 0))
-        if pom_hits or collisions > max_keys or face_hits > max_faces:
+        if divisions > 1:
+            print(key, label, intermediate, 'neutral and', intermediate_forced,
+                  'forced contacts between keys in', len(poses)-count, 'additional poses', flush=True)
+        if limit is not None:
+            print(key, label, 'projected units across eight views, moving and fixed',
+                  lengths.sum(axis=1).round(2), 'rear three', lengths[:, 3:6].sum(axis=1).round(2),
+                  flush=True)
+        if (collisions or forced or intermediate or intermediate_forced
+                or (limit is not None and lengths.sum() > limit)):
             yield key + suffix + ' ' + label
 
 
@@ -238,8 +326,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('vpk', type=Path)
     args = parser.parse_args()
+    exposure.self_check()
     package = Models(args.vpk)
     fits = json.loads((Path(__file__).resolve().parents[2]/'source/fits.json').read_text())
     with tempfile.TemporaryDirectory() as folder:
         failed = [name for key in CASES for name in audit(package, Path(folder), key, fits[key])]
-    check(not failed, 'Review neutral contacts in ' + ', '.join(failed))
+    check(not failed, 'Review contacts in ' + ', '.join(failed))

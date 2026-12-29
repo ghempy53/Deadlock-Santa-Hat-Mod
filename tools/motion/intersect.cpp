@@ -25,7 +25,7 @@ inline V cross(const V& a,const V& b){ return {a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0
 struct Tri {
     V p[3];
     inline AABB bounds()const{AABB b;for(auto& a:p)b.add(a);return b;}
-    inline bool test(const V& a, const V& b)const{
+    inline bool test(const V& a, const V& b, V* position=nullptr)const{
         V d=b-a,u=p[1]-p[0],v=p[2]-p[0],q=cross(d,v);
         double det=dot(u,q);
         if (fabs(det)<1.e-15) return false;
@@ -34,7 +34,9 @@ struct Tri {
         V h=cross(r,u);double t=dot(d,h)/det;
         if(t<0 || s+t>1)return false;
         double dist=dot(v,h)/det;
-        return dist>0. && dist<1.;
+        if(!(dist>0. && dist<1.)) return false;
+        if(position) *position=a+d*dist;
+        return true;
     }
     inline bool hits(const Tri& other)const{
         for(int i=0;i<3;i++) if(test(other.p[i],other.p[(i+1)%3])||other.test(p[i],p[(i+1)%3]))return true;
@@ -130,4 +132,89 @@ extern "C" void knot(Tree* t, int *out, int limit){
         }
     }
     out[0]=count;
+}
+
+// Clip a ray to a node's box before checking its two-sided faces.
+// The ray starts just outside the sample to avoid hitting its own edge.
+static bool obscured(const Tree& tree, int id, V point, V dir) {
+    const Node& node=tree.nodes[id];
+    double lo=0,hi=1e6;
+    for(int i=0;i<3;i++) {
+        const double l=node.range.low[i]-point[i],h=node.range.high[i]-point[i];
+        if(fabs(dir[i])<1e-14) {
+            if(l>0 || h<0) return false;
+        } else {
+            double a=l/dir[i],b=h/dir[i];
+            lo=max(lo,min(a,b));hi=min(hi,max(a,b));
+            if(lo>hi) return false;
+        }
+    }
+    if(node.l>=0)
+        return obscured(tree,node.l,point,dir) || obscured(tree,node.r,point,dir);
+    for(int k=node.first;k<node.last;k++) {
+        const Tri& tri=tree.tris[tree.ids[k]];
+        if(tri.test(point,point+dir*(hi+1.))) return true;
+    }
+    return false;
+}
+
+// For noncoplanar triangles their common chord has two endpoints.
+// Use the farthest distinct pair to handle a hit on a shared edge.
+static bool chord(const Tri& a,const Tri& b,V& start,V& delta) {
+    V pts[6];
+    int n=0;
+    for(int i=0;i<3;i++) {
+        int j=(i+1)%3;
+        if(a.test(b.p[i],b.p[j],&pts[n])) ++n;
+        if(b.test(a.p[i],a.p[j],&pts[n])) ++n;
+    }
+    double longest=1e-16;
+    for(int i=0;i<n;i++) for(int j=0;j<i;j++) {
+        V d=pts[j]-pts[i];
+        if(dot(d,d)>longest) {
+            start=pts[i];delta=d;longest=dot(d,d);
+        }
+    }
+    return longest>1e-16;
+}
+
+struct ViewTest {
+    const Tree& body;
+    const Tree& hat;
+    const V* directions;
+    int count;
+    double* sums;
+
+    void measure(const Tri& cloth, const AABB& box, int id) const {
+        const Node& node=body.nodes[id];
+        if(!node.range.overlap(box))return;
+        if(node.l>=0) {
+            measure(cloth,box,node.l);measure(cloth,box,node.r);
+            return;
+        }
+        for(int k=node.first;k<node.last;k++) {
+            const int j=body.ids[k];
+            V origin,d;
+            if(!body.boxes[j].overlap(box) || !chord(cloth,body.tris[j],origin,d)) continue;
+            const int steps=max(1,(int)ceil(sqrt(dot(d,d))/.15));
+            for(int v=0;v<count;v++) {
+                const V dir=directions[v];
+                const double along=dot(d,dir);
+                const double length=sqrt(max(0.,dot(d,d)-along*along))/steps;
+                for(int s=0;s<steps;s++) {
+                    V point=origin+d*((s+.5)/steps)+dir*1e-5;
+                    if(!obscured(hat,(int)hat.nodes.size()-1,point,dir)
+                       && !obscured(body,(int)body.nodes.size()-1,point,dir))
+                        sums[v]+=length;
+                }
+            }
+        }
+    }
+};
+
+extern "C" void exposure(const Tree* body,const Tree* hat,const Tri* cloth,int n,
+                         const V* directions,int views,double* sums) {
+    ViewTest test{*body,*hat,directions,views,sums};
+    for(int i=0;i<n;i++)
+        test.measure(cloth[i],cloth[i].bounds(),(int)body->nodes.size()-1);
 }

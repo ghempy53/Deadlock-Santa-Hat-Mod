@@ -76,8 +76,12 @@ class FitTests(unittest.TestCase):
         for hero in ('ghost','unicorn','bookworm','priest','hornet'):
             key = 'hero_'+hero
             self.assertLess(self.old[key]['fall']*self.current[key]['fall'],0)
-        # Ivy's wings fan inward during a slide. The pom now clears the near wing.
-        self.assertAlmostEqual(self.current['hero_tengu']['fall'], -90, delta=5)
+        # Keep Ivy's knot outside the near wing and to the side of her face.
+        f = self.current['hero_tengu']
+        vs, ts = hat.mesh(f['profile'])
+        _, tip = placement.anchor_points(drape.apply(vs, ts, f), ts, f)
+        self.assertLess(tip[1], f['center'][1] - f['radii'][1] - f['travel'])
+        self.assertLess(abs(tip[0] - f['center'][0]), .5*f['radii'][0])
         self.assertGreater(abs(self.current['hero_werewolf']['fall']),140)
         # Dynamo needs rear clearance and a lateral silhouette from the front.
         f = self.current['hero_dynamo']
@@ -238,6 +242,35 @@ class FitTests(unittest.TestCase):
         self.assertLess(z[(x>2)&(abs(y)<1)].min(),91.5)
         self.assertLess(abs(y).max(),11)
         self.assertGreater(z[(x<-2)&(abs(y)>6)].max(),99)
+
+    def test_three_folds(self):
+        # Keep the cloth seam welded and the ball round through each custom bend.
+        for hero in ('hero_bebop', 'hero_nano', 'hero_tengu'):
+            with self.subTest(hero=hero):
+                f = self.current[hero]
+                vs, ts = hat.mesh(f['profile'])
+                placed = np.asarray(list(placement.transform(vs, f)))
+                fitted = np.asarray(drape.apply(vs, ts, f))
+                np.testing.assert_array_equal(fitted[:, 6:], placed[:, 6:])
+                ball = len(hat._pom(f['profile']).points)
+                np.testing.assert_allclose(np.diff(fitted[-ball:, :3], axis=0),
+                                           np.diff(placed[-ball:, :3], axis=0), atol=1e-10)
+                start = len(hat._crown(f['profile']).points)
+                # Every latitude has two UVs for the meridian.
+                rings = fitted[:start-96].reshape(-1, 49, fitted.shape[1])
+                np.testing.assert_allclose(rings[:, 0, :6], rings[:, -1, :6], atol=1e-8)
+                top = fitted[:start, 2].max()
+                self.assertGreater(top - f['center'][2], f['radii'][2]*1.20)
+
+    def test_calico_fold_bounds(self):
+        f = self.current['hero_nano']
+        vs, ts = hat.mesh(f['profile'])
+        base = np.asarray(drape.apply(vs, ts, dict(f, side_fold=False)))
+        fitted = np.asarray(drape.apply(vs, ts, f))
+        count = len(hat._crown(f['profile']).points)
+        moved = np.any(fitted[:, :3] != base[:, :3], axis=1)
+        self.assertFalse(moved[count:].any())
+        self.assertEqual(set(np.rint(fitted[moved, 7]*27).astype(int)), set(range(4,23)))
 
     def test_bebop_brim(self):
         fit = self.current['hero_bebop']

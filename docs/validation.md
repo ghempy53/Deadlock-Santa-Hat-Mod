@@ -1,31 +1,24 @@
-# Santa Hats R9 verification
+# Santa Hats R10 verification
 
 | Item | Result |
 | --- | --- |
-| Package | [deadlock-santa-hats-r9.vpk](../deadlock-santa-hats-r9.vpk) |
-| SHA-256 | `c8bf44b8e4c04a1b32bf304d13c8f5b90e626dba8fafd54f2adc77e1d3510e8c` |
-| Size | 278,108,279 bytes |
-| Baseline | Merged PR #4 at `106c34a` (R8) |
+| Package | [deadlock-santa-hats-r10.vpk](../deadlock-santa-hats-r10.vpk) |
+| SHA-256 | `af56d5c6096a0434ca4effae70d84db74c1457ef3ce1cbbf5d6ef2a3436da96d` |
+| Size | 278,108,282 bytes |
+| Baseline | Merged PR #5 at `19ca9cb` (R9) |
 | Coverage | 44 hero models, four other forms and four utility models |
 | Attachments | 57 full-detail hats and 35 chess miniatures |
 | Status | Offline candidate for Windows testing. [Fit scores and remaining issues](quality.md) |
 
-## Ten revised fits
+## Three revised fits
 
-Seven of the ten now meet the visual target in offline review, bringing the total to **89 of 92**. The [revision check](../tools/motion/README.md#revision-check) found 47 byte-identical resources on the same 57 paths, including Violet, Apollo, Victor, Seven, Sinclair, Graves, Wraith and all five shared appearance resources. In the ten changed models, Mo, inflated Viscous, Grey Talon, McGinnis and Rat King kept their own hat draws, visibility and motion settings.
+All three reached 9.5 in offline visual review. The [revision check](../tools/motion/README.md#revision-check) found 54 byte-identical resources on the same 57 paths, including Violet, Apollo, Victor, Seven, Sinclair, Graves, Wraith, Rat King and all five shared appearance resources. The three replacement hats keep their triangle order, UVs, weights, pivots, solver settings and visibility masks.
 
 | Fit | Adjustment | Remaining limitation |
 | --- | --- | --- |
-| Baba | Lined the brow and lifted the side fold. Travel reduced from 3.78 to 3.60 units. | Three forced collar contacts in 67 sampled poses. The distant hood still touches the cuff. |
-| Billy | Turned the pom behind the horn and tucked the inner fur over the exposed underside. Kept the 2.91-unit swing. | Horns and spikes intentionally remain visible and obscure much of the front. |
-| Viscous | Widened the normal cuff by about 6% and raised it 0.58 units to contain the outline. Kept four units of travel. | The translucent surface needs the game renderer. |
-| Krill | Switched sides and shaped the crown around Mo’s neck chain. | Mo still blocks some rear angles. |
-| Perched owl | Switched the fold to improve the rear view during guided fire. | Wings and equipment can obscure it. Forcing the owl into unrelated animations still causes intersections. |
-| Carried turret | Extended and lifted the pom off the housing. | The case crosses the body when forced visible during crouched healing. |
-| Shoulder mouse | Shifted the rear fall four degrees and lifted the tip clear of the cuff. | Most of the mouse disappears into the body in the tunnel animation. A small tuft can still show. |
-| Bebop | Raised the pom beyond the shoulder plate. Travel reduced from 2.45 to 2.32 units. | The plate still passes through the crown during retraction. |
-| Calico | Lifted the pom to clear the casting hand. Both head presets retain bun coverage. | The cat passes across the crown during jump start. |
-| Ivy | Shaped the fold for slide recovery and kept 94% of the original crown height. | The wings still pierce the crown on the zipline. A much flatter trial cleared the wings but lost the folded silhouette. |
+| Bebop | Shaped the inner bend over the shoulder stud, turned the fall from −87° to −91° and limited travel from 2.32 to 2.16 units for the optional front gun. | The taller arch is firmer than Violet’s. The plate crosses the fixed crown and fur as it retracts. Lining can show in the distant eye opening. |
+| Calico | Swept the loose fold away from the shoulder cat and indented the seated fabric near its eye. Both presets cover the bun. Travel stays at 1.80 units. | The cat can still poke an ear through the fixed crown during takeoff and cross the seat in a slide. The separate cat transformation is unchanged. |
+| Ivy | Moved the fold forward of both wing spurs. The pom hangs lower at −77°. Travel is 1.70 units, down from 3.20. | The lower profile has less bounce available. Wings can obscure the pom from behind even while the fabric clears them. |
 
 ### Headwear exceptions
 
@@ -58,36 +51,36 @@ These account for 31 general streams, 13 on Rem and six on Wraith. Seven has no 
 - Two fresh builds matched byte for byte. Each used two Modlock pack passes. Source 2 Viewer verified the entry CRCs, read 57 resources and exported all 52 models from the resulting VPK.
 - The only non-model resources are the existing hat material and four hat textures. No character texture, game table, particle, script or UI file is supplied. None of the paths overlapped 36 other local packages checked. A skin that overrides the same model can still conflict.
 - Original-model comparison retained 2,128 vertex blocks, 1,253 index blocks, 955 mesh metadata blocks, 28 morph blocks and 117 original material slots. Original animation, sequence and animation group blocks survived on all 52 models. Separate rotation, weight, attachment and visibility checks covered 955 meshes and 1,888 draws.
-- The Python suite passed 60 tests. All 15 Node tests, six synthetic export cases, the smoke test, joint checks, packaged mesh checks and cloth verification passed. See the [reproduction instructions](../tools/README.md).
+- The Python suite passed 62 tests. All 15 Node tests, six synthetic export cases, the smoke test, joint checks, packaged mesh checks and cloth verification passed. See the [reproduction instructions](../tools/README.md).
 
 ## Private visual and motion review
 
 The gallery contains 92 attachment views and 16 alternate groups. Each has 24 directions at eye level, 32° above and 28° below, giving 7,776 views per build. Matched comparisons, close-ups, rear perspective, sampled poses and 374 detail-level comparisons supplement the turnarounds. Character geometry is shaded gray in the studio. The camera is a perspective estimate. Game shaders, surface properties and some external morph textures were unavailable. Paige’s additional face group exported no separate mesh.
 
-The [fixed-pose sweep](../tools/motion/README.md) covered 7,040 moving samples plus 2,048 alternate-head samples. No crown crossed itself. All ten revised fits passed 128 deflections each with a positive conservative pom gap. R8 failed the same test on Baba, Billy, Viscous and the shoulder mouse. Apollo’s approved longer swing still touches the body in 6 of 128 trials. Seated fabric, horn and cuff contacts are measured separately.
-
-Billy’s red underside stayed hidden in 384 low-angle views across four detail levels. On the shoulder mouse, the pom touched its own cuff in six of 128 R8 swings per detail level and zero on R9. The tunnel animation still had contact at eight of 77 keys. Fewer pom triangles crossed the body, but more of the fold touched it. Combined neutral triangle counts rose from 1,909 to 1,923. A red sliver remains visible behind the armor in close-up.
+The [fixed-pose sweep](../tools/motion/README.md) covered 7,040 moving samples plus 2,048 alternate-head samples. No crown crossed itself. The ten fits in the R9 regression set, including all three revised here, cleared 128 deflections each with positive conservative pom gaps. Apollo’s approved longer swing still touches the body in 6 of 128 trials. Seated fabric and contacts with the hat’s own fur are separate from these body checks.
 
 ### Animation results
 
-Across 434 distinct model clips, 479 attachment and clip pairs and 4,871 matched samples, neutral contacts fell from 95 to 78. Including 12 forced directions on moving hats, the count fell from 413 to 198. Of 57 full-size fits, 16 had a neutral contact and 26 had one including extremes. No fit increased its number of affected samples. Another 88 alternate-mask samples had zero neutral and 20 forced contacts. The board check covered 212 times, with a separate 131-time check for held pieces.
+The broad review covered 434 model clips, 479 attachment and clip pairs and 4,871 matched times. Neutral contacts with the moving fold or pom fell from 78 to 55. Including 12 forced directions, affected times fell from 198 to 175. The three changes account for the entire difference. The other 54 full-detail fits matched R9. Thirteen of 57 had neutral contacts and 23 had one including extremes. Another 88 alternate-mask samples had zero neutral and 20 forced contacts. Board and held-piece studies covered 212 and 131 times respectively.
 
-The [animation regression test](../tools/motion/README.md#animation-regressions) independently reads the package at **1,118 key times across 21 clips**. This includes the original 618 clear times. R8 had 186 moving contacts, including 131 pom contacts. R9 had 58 moving contacts, none on the pom. The following table shows the seven cases that changed. These keys overlap the broader sample and should be read separately.
+The [animation regression test](../tools/motion/README.md#animation-regressions) reads the VPK independently. It found **zero moving contacts at 2,309 authored key times across 43 clips**. The three revised heroes account for 1,398 keys in 30 clips. All 12 forced swing directions at each of those keys also cleared. These checks overlap the broad sample. They do not cover every clip in that sample.
 
-| Clip | Affected keys in R8 | Affected keys in R9 | Intersecting moving triangles summed across keys |
+| Action | Affected keys, R9 → R10 | Moving triangles crossing the body, R9 → R10 | Projected length of visible crown crossings, R9 → R10 |
 | --- | ---: | ---: | ---: |
-| Baba idle | 121 / 121 | 0 / 121 | 13,430 → 0 |
-| Krill sand throw | 4 / 19 | 0 / 19 | 850 → 0 |
-| Calico cast | 1 / 26 | 0 / 26 | 18 → 0 |
-| Ivy slide recovery | 2 / 21 | 0 / 21 | 74 → 0 |
-| Bebop cast | 18 / 21 | 18 / 21 | 3,171 → 1,882 |
-| Calico jump | 7 / 21 | 7 / 21 | 184 → 175 |
-| Ivy zipline | 33 / 33 | 33 / 33 | 9,676 → 5,584 |
+| Bebop cast | 18 / 21 → 0 / 21 | 1,882 → 0 | 1,557.52 → 1,438.80 |
+| Calico jump | 7 / 21 → 0 / 21 | 175 → 0 | 295.31 → 245.37 |
+| Ivy zipline | 33 / 33 → 0 / 33 | 5,584 → 0 | 1,103.65 → 0 |
 
-Dynamo is unchanged. The separate R8 study of 432 keys found the gun crossing the crown at three consecutive stomp keys between 0.53 and 0.60 seconds. The pom stayed clear. None of these keys appeared in the smaller sample used in the fit table.
+The last column includes the stationary velvet. It sums [estimated exposed lengths](../tools/motion/README.md#visible-intersections) over eight views and all neutral keys for that clip. Bebop’s moving share fell from 878.76 to zero, but his fixed share rose from 678.76 to 1,438.80. Combined visible crossings fell by about 8%. The lower cuff is outside this estimate. Calico’s cat touches cloth over the bun even where the moving fold clears. Ivy’s wings can still block the view.
 
-Overlaps can be hidden inside the brim or on helpers the game hides. Additive recoil and flight blending are approximations. Rear views are studio estimates. Live camera visibility, hero-select states, cloth timing, recovery, transparency and shading remain unverified. The [Windows check](../README.md#install-on-windows) focuses on Baba’s collar.
+Bebop’s default cast also cleared 140 intermediate times where R9 touched at 123. An earlier R10 trial cleared the default cast but caught the optional front gun at 10 of 641 times under forced swing. The final version clears this separate gun test at all 641 times, each checked at rest and in 48 forced directions. The gun is forced visible for this check. The test makes no assumption about its live visibility.
+
+The wider motion study also uses an enclosing sphere as an early warning. On two cast poses the sphere could not establish clearance for every possible swing direction (Bebop −0.127 units and Calico −0.166). The actual triangle tests found no moving contact in those sampled directions. The result leaves uncertainty between samples.
+
+Dynamo is unchanged. A separate earlier study of 432 keys found the gun crossing the crown at three consecutive stomp keys between 0.53 and 0.60 seconds. The pom stayed clear. The smaller sample in the fit table missed all three.
+
+Some helper poses force body groups into view. Additive recoil and flight blending are approximations. The studio cannot confirm live camera visibility, hero-select states, cloth timing, recovery, transparency or shading. The [Windows check](../README.md#install-on-windows) focuses on Bebop’s shoulder.
 
 ## Rollback
 
-Keep the merged R8 VPK outside loaded folders. Its size is 278,108,280 bytes and SHA-256 is `eb0a7d6cdd5952743b76cb11ccb7d32b80a54e4c43b313718dbf0c00b6007de4`. Close Deadlock and replace the R9 file in the same slot to revert.
+Keep the merged R9 VPK outside the loaded folders. Its verified size is 278,108,279 bytes and SHA-256 is `c8bf44b8e4c04a1b32bf304d13c8f5b90e626dba8fafd54f2adc77e1d3510e8c`. Close Deadlock and replace the R10 file in the same slot to revert.
