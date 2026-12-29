@@ -182,6 +182,68 @@ def _calico_seat(x, y, z, v, center, fur):
     return x, y, z
 
 
+def _cast_clearance(x, y, z, center, v, fur):
+    # Keep room for the retracting stud near the top. Lift the seated
+    # velvet over the shoulder and taper the fur more gently at the back.
+    cx, cy, cz = center
+    smooth = hat._smooth
+    if not fur:
+        h = z-cz
+        w = smooth((h-4.)/3.9)*smooth(10.-27.*v)
+        x += .16*w*(1.7-(x-cx))
+        y += w*(.85*smooth((cy-y-1.)/3.4)*smooth(9.-27.*v)
+                + .18*smooth((y-cy+1.)/3.))
+        z += .91*smooth((5.-h)/3.2)
+    else:
+        rear = smooth((cx-x-1.)/3.6)*smooth((cy-y+1.)/3.2)
+        x += .20*rear - .035*(x-cx)
+        y -= .035*(y-cy)
+        inside = smooth((.35-min(v, 1.-v))/.22)
+        # Cover the front seam over the coarser dome at the third detail level.
+        lining = .56 - .08*smooth((x-cx-2.)/1.6)*smooth((y-cy-1.)/1.5)
+        z += .72 - .28*rear + inside*lining
+    return x, y, z
+
+
+def _jump_clearance(x, y, z, u, v, center, fur):
+    row = round(v*(15 if fur else len(hat._CUTS)+1))
+    smooth = hat._smooth
+    dx, dy = x-center[0], y-center[1]
+    rear = smooth((-dx-6.25)/1.8)
+    if fur:
+        # Ease the outside of the roll down and in, leaving the lining fixed.
+        roll = smooth((row-1.)/2.5)*smooth((11.-row)/3.)
+        back = smooth((-dx-2.)/3.)
+        side = roll*smooth((dy-1.6)/2.7)
+        rim = roll*rear*smooth((dy+1.)/2.35)*smooth((9.-row)/2.)
+        top = smooth((row-4.)/2.)
+        x += .58*rim
+        y -= side*(.5+.12*back+(.15*back-.05)*top)
+        z -= .15*side+.2*rim
+    elif 2 <= row <= 9:
+        # Take in the back over the bun. Turn the fixed fold back before
+        # the cat springs up, retaining the anchored edge of the moving fold.
+        side = smooth((u-.31)/.11)*smooth((.725-u)/.1)
+        front = side*smooth((6.-dx)/3.)
+        face = front*smooth((dx+1.8)/2.4)
+        x += rear*smooth((row-1)/3.)*(.19 if row <= 6 else .53 if row < 9 else 0.)
+        if row <= 6:
+            y -= front*smooth((dx+4.05)/3.5)*(.39,.78,.78,.78,.08)[row-2]
+            if row == 5:
+                y += .29*face
+        else:
+            arch = side*exp(-((dx+.92)/2.18)**2)
+            x += (.05,-.63,.43)[row-7]*arch
+            y += (-.34,-.17,.52)[row-7]*arch
+            z += (.06,.4,.38)[row-7]*arch
+            if row == 7:
+                y += .12*face
+            if row == 8:
+                y += .53*face-.28*side*smooth((-dx-1.)/3.)
+                z += .8*face
+    return x, y, z
+
+
 def calico(x,y,z,center):
     # Two-stage roll. The velvet takes the bun's volume while the cuff hugs the hairline.
     a,b,c=center
@@ -463,8 +525,10 @@ def shape(fitted, triangles, fit):
                 # Lift the lining and cant the white roll away from the plate.
                 inside = smooth((.265-min(v[7], 1.-v[7]))/.23)
                 z += .045*b + .32*inside
+            x, y, z = _cast_clearance(x, y, z, fit['center'], v[7], i > end)
         if cut is calico:
             x, y, z = _calico_seat(x, y, z, v[7], fit['center'], i > end)
+            x, y, z = _jump_clearance(x, y, z, v[6], v[7], fit['center'], i > end)
         if cut is mirage:
             x, y, z = _mirage_taper(x, y, z, fit['center'], v[7], i > end)
         if cut is ratking and i <= end:

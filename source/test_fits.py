@@ -3,12 +3,14 @@ import json
 import math
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import drape
 import hat
 import placement
 import skin
+import tailor
 import build
 
 
@@ -273,6 +275,23 @@ class FitTests(unittest.TestCase):
         moved = np.any(fitted[:, :3] != base[:, :3], axis=1)
         self.assertFalse(moved[count:].any())
         self.assertEqual(set(np.rint(fitted[moved, 7]*27).astype(int)), set(range(4,23)))
+
+    def test_cast_and_jump_leave_free_fold_in_place(self):
+        for key, adjust in [('hero_bebop', '_cast_clearance'), ('hero_nano', '_jump_clearance')]:
+            with self.subTest(hero=key):
+                fit = self.current[key]
+                profile = fit['profile']
+                vertices, faces = hat.mesh(profile)
+                with patch.object(tailor, adjust, lambda x, y, z, *_: (x, y, z)):
+                    old = np.asarray(drape.apply(vertices, faces, fit))
+                new = np.asarray(drape.apply(vertices, faces, fit))
+                moved = np.any(new[:, :3] != old[:, :3], axis=1)
+                split = len(hat._crown(profile).points)
+                self.assertTrue(moved[:split].any() and moved[split:].any())
+                np.testing.assert_array_equal(old[:, 6:], new[:, 6:])
+                self.assertFalse(moved[np.rint(255*np.array(hat.weights(profile))) > 0].any())
+                rows = np.rint(new[:split, 7]*(len(hat._CUTS)+1))
+                self.assertLessEqual(rows[moved[:split]].max(), 9)
 
     def test_bebop_brim(self):
         fit = self.current['hero_bebop']

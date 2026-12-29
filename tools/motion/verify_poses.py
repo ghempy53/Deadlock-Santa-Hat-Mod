@@ -59,9 +59,15 @@ CASES = {
 # seated crown crossings as well, so a change cannot simply hide them in the base.
 EXPOSURE_LIMITS = {
     # Total velvet, total fur, rear velvet, rear fur. Keep Ivy's velvet check.
-    ('hero_bebop', 'ability_generic_cast'): (1348., 716., 519., 128.),
-    ('hero_nano', 'jump_start'): (186., 682., 101., 93.),
+    ('hero_bebop', 'ability_generic_cast'): (1191., 554., 475., 60.),
+    ('hero_nano', 'jump_start'): (176., 657., 93., 75.),
     ('hero_tengu', 'zipline_loop'): (0., np.inf, 0., np.inf),
+}
+# Total object crossing, rear three, worst instant, worst rear instant.
+# Include seven intermediate samples per interval to catch brief peaks.
+OBJECT_LIMITS = {
+    ('hero_bebop', 'ability_generic_cast'): (12660., 3950., 110., 39.),
+    ('hero_nano', 'jump_start'): (1886., 1076., 60., 24.),
 }
 STRESS = {key for key, _ in EXPOSURE_LIMITS} | {'hero_mirage', 'hero_bookworm', 'hero_necro', 'hero_nurse'}
 
@@ -155,7 +161,10 @@ def frames(doc, read, clip, divisions=1):
     return m
 
 
-def scene(doc, read, active, suffix=''):
+def scene(doc, read, active, suffix='', key=None):
+    selected = []
+    joints = [doc['nodes'][j]['name'] for j in doc['skins'][0]['joints']]
+    shoulder = np.array([name.startswith(('shoulder', 'armUpperAtClavicle')) for name in joints])
     vertices, triangles, influences = [], [], []
     offset = 0
     cap = None
@@ -185,6 +194,12 @@ def scene(doc, read, active, suffix=''):
             total = weight.sum(axis=1, keepdims=True)
             check(np.all(total > 0), 'Unbound body vertex')
             weight /= total
+            if key == 'hero_bebop':
+                # Classify each triangle by mean influence from the plates and upper arm.
+                influence = (shoulder[joint] * weight).sum(axis=1)
+                selected.append(influence[faces[live]].mean(axis=1) > .5)
+            elif key == 'hero_nano':
+                selected.append(np.full(live.sum(), name == 'cat_v2'))
             for ids, w in zip(joint.T, weight.T):
                 idx = np.flatnonzero(w)
                 if len(idx):
@@ -201,12 +216,12 @@ def scene(doc, read, active, suffix=''):
             body[idx] += weights * np.einsum('ijk,ik->ij', transform[joints, :3], pos[idx])
         return body
 
-    return cap, faces, deform
+    return cap, faces, deform, np.concatenate(selected) if selected else None
 
 
 def check_weapon(doc, read, clip, joints, bind, head, cap, moving, pivot, tip, travel, weights):
     """Stress the optional front gun separately from the normal cast geometry."""
-    _, faces, deform = scene(doc, read, {'bebop_gun_front_model'})
+    _, faces, deform, _ = scene(doc, read, {'bebop_gun_front_model'})
     trials = [cap]
     for angle in np.arange(48) * np.pi / 24:
         delta = rotation(pivot, tip, travel, angle) - np.eye(3)
@@ -243,7 +258,7 @@ def audit(package, folder, key, fit):
     if group:
         active.add(group)
         fit = dict(skin.placements(fit))[suffix]
-    cap, faces, deform = scene(doc, read, active, suffix)
+    cap, faces, deform, selected = scene(doc, read, active, suffix, key)
     # Match exported positions, vertex order, swing weights and packed triangles.
     cap = cap[:, [2, 0, 1]] / .0254
     check_skin(content, ctrl, fit, suffix, cap)
@@ -268,10 +283,13 @@ def audit(package, folder, key, fit):
     clips = {a['name']: a for a in doc['animations']}
     check(clips.keys() == CASES[key].keys(), 'Missing animation')
     for label, count in CASES[key].items():
-        # The pad also sweeps across the hat between two authored poses.
-        divisions = 8 if (key, label) == ('hero_bebop', 'ability_generic_cast') else 1
-        if divisions > 1 and check_weapon(doc, read, clips[label], joints, bind, head, cap,
-                                          moving, pivot, tip, travel, weights):
+        target = OBJECT_LIMITS.get((key, label))
+        divisions = 8 if target else 1
+        if target:
+            check(selected is not None and selected.any(), 'Missing moving obstacle')
+        if (target and key == 'hero_bebop'
+                and check_weapon(doc, read, clips[label], joints, bind, head, cap,
+                                 moving, pivot, tip, travel, weights)):
             yield key + ' front gun'
         poses = frames(doc, read, clips[label], divisions)
         check(len(poses) == (count-1)*divisions+1, 'Unexpected key count for '+label)
@@ -279,6 +297,7 @@ def audit(package, folder, key, fit):
         collisions = pom_hits = face_hits = 0
         forced = forced_pom = worst_sum = 0
         lengths = np.zeros((3, 8))
+        obstacle = np.zeros((len(poses), 2, 8)) if target else None
         limit = EXPOSURE_LIMITS.get((key, label))
         for i, pose in enumerate(poses):
             transforms = pose[joints] @ bind
@@ -286,14 +305,17 @@ def audit(package, folder, key, fit):
             # Exclude triangles entirely outside the moving part's bounding box.
             code = (body < lo).astype(np.uint8) + 2*(body > hi).astype(np.uint8)
             outside = np.bitwise_and.reduce(code[faces], axis=1).any(axis=1)
-            if limit is not None and i % divisions == 0:
+            if limit is not None:
                 # Off-screen intersections can be hidden by unrelated equipment.
                 # Use the whole posed body as an occluder, including the cat.
                 full = Tree(body[faces])
                 rays = exposure.views(transforms[head])
                 for index, group in enumerate((moving, fixed, band)):
                     crossing = group[full.hit(cap, group) >= 0]
-                    lengths[index] += exposure.projected(full, hat, cap[crossing], rays)
+                    if i % divisions == 0:
+                        lengths[index] += exposure.projected(full, hat, cap[crossing], rays)
+                    if target and index > 0:
+                        obstacle[i, index-1] = exposure.projected(full, hat, cap[crossing], rays, selected)
             if not outside.all():
                 tree = Tree(body[faces[~outside]])
                 hits = tree.hit(cap, moving) >= 0
@@ -324,7 +346,16 @@ def audit(package, folder, key, fit):
                   flush=True)
             rear = lengths[:, 3:6]
             totals = (lengths[:2].sum(), lengths[2].sum(), rear[:2].sum(), rear[2].sum())
+        if target:
+            all_views = obstacle.sum(axis=(1, 2))
+            rear_views = obstacle[:, :, 3:6].sum(axis=(1, 2))
+            measured = (all_views.sum(), rear_views.sum(), all_views.max(), rear_views.max())
+            print(key, label, 'obstacle totals and peaks (all, rear)', np.round(measured, 2),
+                  'peak indices', all_views.argmax(), rear_views.argmax(),
+                  'key-only velvet and fur', obstacle[::divisions].sum(axis=(0, 2)).round(2),
+                  flush=True)
         if (collisions or forced or intermediate or intermediate_forced
+                or (target and any(a > b for a, b in zip(measured, target)))
                 or (limit is not None and any(a > b for a, b in zip(totals, limit)))):
             yield key + suffix + ' ' + label
 

@@ -3,7 +3,7 @@
 Run from the Santa Hats project root. Use the same Python environment as the builder and a C++17 compiler. The Mac launcher uses Xcode’s SDK and builds the triangle tester in a temporary directory. The only other inputs are the packaged VPK and a full model export from that same VPK.
 
 ```sh
-VPK=deadlock-santa-hats-r11.vpk
+VPK=deadlock-santa-hats-r12.vpk
 mkdir -p private
 MODELS=$(mktemp -d "$PWD/private/motion.XXXXXXXX")
 "$S2V" -i "$VPK" -o "$MODELS" -e vmdl_c --gltf_export_format glb --threads 4
@@ -28,12 +28,12 @@ The first pass includes the active body and available head variants, visible equ
 With `S2V` set to the Source 2 Viewer CLI executable, run the following from the repository root. The tester exports just the required clips into a temporary directory. It uses the same compiler and Python environment as the swing test.
 
 ```sh
-sh tools/motion/run.sh --poses deadlock-santa-hats-r11.vpk
+sh tools/motion/run.sh --poses deadlock-santa-hats-r12.vpk
 ```
 
 [verify_poses.py](verify_poses.py) reads the packaged draw, checking the exported positions against its vertex buffer and the packed triangle order and skin weights against the mesh template. It skins the visible full-detail body in the attachment joint’s rest frame. The owl and carried turret appear alongside the default body. Each clip uses the union of its channel times.
 
-The test requires all **2,654 key times in 56 clips**. A single contact with the loose crown or pom at neutral fails. At 1,930 of those times, the test also requires clearance in 12 directions at full travel for Bebop, Calico, Ivy, Graves, Mirage, Nurse Harrow and Paige. Bebop’s 20 cast intervals also get seven equally spaced intermediate poses each, with the same 12 directions. The interpolation uses linear translation and scale and shortest-arc rotation. Report authored keys and intermediate poses separately.
+The test requires all **2,654 key times in 56 clips**. A single contact with the loose crown or pom at neutral fails. At 1,930 of those times, the test also requires clearance in 12 directions at full travel for Bebop, Calico, Ivy, Graves, Mirage, Nurse Harrow and Paige. For Bebop’s cast and Calico’s jump, each of the 20 intervals per clip also gets seven intermediate poses with the same 12 directions. The interpolation uses linear translation and scale and shortest-arc rotation. Report authored keys and intermediate poses separately.
 
 The default Bebop mesh has no front gun. A separate stress test adds the front gun alone and checks the whole cast at 32 subdivisions per interval, yielding 641 times at neutral and 48 full swing directions. This deliberately forces an optional body group into the cast. It does not predict when the game shows it.
 
@@ -43,18 +43,27 @@ A raised fold can simply transfer a crossing to the seated crown. For three clip
 
 | Action | Velvet, all eight | Fur, all eight | Velvet, rear three | Fur, rear three |
 | --- | ---: | ---: | ---: | ---: |
-| Bebop cast | 1,348 | 716 | 519 | 128 |
-| Calico jump | 186 | 682 | 101 | 93 |
+| Bebop cast | 1,191 | 554 | 475 | 60 |
+| Calico jump | 176 | 657 | 93 | 75 |
 | Ivy zipline | 0 | — | 0 | — |
 
 Each limit applies to the neutral pose summed over all authored keys in the clip. A dash indicates a measurement without a limit. Compare builds on the same clip. The estimate treats both sides of each triangle as opaque. It includes the inside of the cuff, so a short visible seam can contribute even when the outer fur looks clean. It omits coplanar contact, transparency, changing morphs, clip blending and live spring motion. The built-in fixture checks foreshortening and occlusion by both the hat and the body.
 
+For the cast and jump, the test also isolates crossings with the moving obstacle. It sums the fixed velvet and cuff together at all 161 times per move. The peak is the largest sum across cameras at any one time. Both the total and the peak must pass for all eight headings and for the rear three.
+
+| Obstacle | Total | Rear total | Peak | Rear peak |
+| --- | ---: | ---: | ---: | ---: |
+| Bebop’s shoulder assembly | 12,660 | 3,950 | 110 | 39 |
+| Calico’s shoulder cat | 1,886 | 1,076 | 60 | 24 |
+
+Calico’s obstacle is the `cat_v2` mesh. For Bebop, the mean weight of the three triangle vertices on joints starting with `shoulder` or `armUpperAtClavicle` must exceed 50% in total. The complete body still blocks sightlines in both tests. The fixture includes a surface excluded from the count that hides a selected crossing.
+
 ## Revision check
 
-Keep the merged R10 VPK in an unloaded location. Run this after exporting the candidate into `$MODELS` as above.
+Keep the merged R11 VPK in an unloaded location. Run this after exporting the candidate into `$MODELS` as above.
 
 ```sh
-sh tools/motion/run.sh --revision private/deadlock-santa-hats-r10.vpk "$VPK" "$MODELS"
+sh tools/motion/run.sh --revision private/deadlock-santa-hats-r11.vpk "$VPK" "$MODELS"
 ```
 
-[verify_revision.py](verify_revision.py) requires the merged R10 digest, the same 57 paths and only the nine named model changes. It checks visibility masks, topology, UVs, skinning, travel and solver settings. Pivot and tip must match the fitted cap. Both anchors are locked on Bebop and Calico. The complete shoulder mouse draw, including its motion, must match R10. The ten prior regression fits and seven additional fits must pass 32 directions at four nonzero displacements with positive conservative pom clearance. Use [original-model verification](../README.md) separately for the stock resources and approved headwear masks.
+[verify_revision.py](verify_revision.py) requires the merged R11 digest, the same 57 paths and exactly two changed models. Starting from each old model’s joints, the check regenerates the cap and its bounds. All other model blocks must match the rollback exactly. The cap keeps its topology, UVs, skinning and every weighted position. Recomputed surface shading can extend to the first blended ring, where the tip weight is one out of 255. Pivot and tip must match the new mesh. All 17 regression fits must clear 32 directions at four nonzero displacements with positive conservative pom clearance. Use [original-model verification](../README.md) separately for the stock resources and approved headwear masks.

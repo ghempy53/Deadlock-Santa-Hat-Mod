@@ -1,4 +1,4 @@
-"""Compare the R11 release with merged R10, including animated hat draw streams."""
+"""Compare the R12 release with merged R11, including animated hat draw streams."""
 import argparse
 import math
 import hashlib
@@ -8,39 +8,55 @@ from pathlib import Path
 from verify_swing import drape, hat, placement, Models, check, kvread, mechanism, rigid, s2, skin, worker
 
 
-BASE = 'af56d5c6096a0434ca4effae70d84db74c1457ef3ce1cbbf5d6ef2a3436da96d'
-CHANGED = dict.fromkeys((
-    'hero_bebop', 'hero_nano', 'hero_necro', 'hero_unicorn', 'hero_mirage',
-    'hero_ratking', 'hero_nurse', 'hero_magician', 'hero_bookworm',
-), '')
+BASE = 'fb04132d3c887b163fb517b706e0b05f3b8742d13c139257a94b52bc74565b66'
+CHANGED = {'hero_bebop', 'hero_nano'}
 
-# Preserve the full R10 swing regression set.
+# Keep all 17 placements, including Rat King's primary and shoulder mouse.
 SWING_FITS = {
-    'hero_baba': '', 'hero_bebop': '', 'hero_punkgoat': '', 'hero_nano': '',
-    'hero_tengu': '', 'hero_krill': '', 'hero_viscous': '',
-    'hero_orion': '_owl', 'hero_forge': '_carry', 'hero_ratking': '_mouse',
-}
+    ('hero_baba', ''), ('hero_punkgoat', ''), ('hero_tengu', ''), ('hero_krill', ''),
+    ('hero_viscous', ''), ('hero_orion', '_owl'), ('hero_forge', '_carry'),
+    ('hero_ratking', '_mouse'), ('hero_necro', ''), ('hero_unicorn', ''),
+    ('hero_mirage', ''), ('hero_ratking', ''), ('hero_nurse', ''),
+    ('hero_magician', ''), ('hero_bookworm', ''),
+} | {(key, '') for key in CHANGED}
 
 
-def draw(content, suffix):
-    blocks = dict(content)
-    ctrl = kvread.loads(blocks['CTRL'])
-    data = kvread.loads(blocks['DATA'])
-    index, = [i for i, m in enumerate(ctrl['embedded_meshes'])
-              if m['m_Name'] == skin.NAME + suffix]
-    mesh = ctrl['embedded_meshes'][index]
-    streams = tuple(content[buf['m_nBlockIndex']]
-                    for field in ('m_vertexBuffers', 'm_indexBuffers') for buf in mesh[field])
-    check(tuple(tag for tag, _ in streams) == ('MVTX', 'MIDX'), 'Unexpected draw streams')
-    pivot, tip, travel, solver = mechanism(kvread.loads(blocks['PHYS'])['m_pFeModel'], suffix)
-    return (streams, data['m_refMeshGroupMasks'][index], data['m_refLODGroupMasks'][index],
-            tuple(pivot), tuple(tip), travel, solver)
+def check_hat(before, after, key, fit):
+    # Recreate only the hat from the R11 joints. Bound the allowed changes to
+    # positions, normals and tangents of the seat, plus the derived mesh bounds.
+    ctrl = kvread.loads(dict(before)['CTRL'])
+    cap, = [m for m in ctrl['embedded_meshes'] if m['m_Name'] == skin.NAME]
+    start = cap['m_vertexBuffers'][0]['m_nBlockIndex']
+    data = kvread.loads(before[cap['m_nDataBlock']][1])
+    bone, tip = data['m_skeleton']['m_bones']
+    geometry = hat.mesh(fit['profile'])
+    fitted = drape.apply(*geometry, fit)
+    _, streams = skin.cap(cap['m_nMeshIndex'], start, bone, tip, fit, geometry, fitted)
+    expected = before[:start] + streams + before[start+len(streams):]
+    check(after == expected, 'Unexpected model or hat data changed for ' + key)
+    check(before[start+1] == after[start+1], 'Topology changed for ' + key)
+    a, b = before[start][1], after[start][1]
+    check(len(a) == len(b) and a != b, 'Expected a refitted cap for ' + key)
+    for u, v in zip(rigid.SKINNED.iter_unpack(a), rigid.SKINNED.iter_unpack(b)):
+        check(u[3:5] == v[3:5] and u[6:] == v[6:], 'UVs or skinning changed for ' + key)
+        # The first blended ring shares normals with the reshaped fixed row.
+        weight = sum(w for j, w in zip(u[-8:-4], u[-4:]) if j == 1)
+        if weight:
+            check(u[:3] == v[:3], 'Moving vertex shifted for ' + key)
+        if weight > 1:
+            check(u[5] == v[5], 'Loose fabric shading changed for ' + key)
+
+    phys = kvread.loads(dict(after)['PHYS'])
+    pivot, end, _, _ = mechanism(phys['m_pFeModel'], '')
+    anchors = placement.anchor_points(fitted, geometry[1], fit)
+    check(all(math.dist(x, y) < .0001 for x, y in zip((pivot, end), anchors)),
+          'Wrong pivot or tip for ' + key)
 
 
 def clearance(package, folder, fits):
     """Use the actual swing worker and draw weights from the candidate."""
     failures = []
-    for key, suffix in sorted(set(SWING_FITS.items()) | set(CHANGED.items())):
+    for key, suffix in sorted(SWING_FITS):
         result = worker((package, folder, key, fits[key], 32, [0., .25, .5, .75, 1.],
                          False, False))[key + suffix]
         check(result['samples'] == 128, 'Incomplete swing sample for ' + key + suffix)
@@ -51,7 +67,7 @@ def clearance(package, folder, fits):
 
 
 def compare(base, candidate, folder):
-    check(hashlib.sha256(base.read_bytes()).hexdigest() == BASE, 'Expected the merged R10 VPK')
+    check(hashlib.sha256(base.read_bytes()).hexdigest() == BASE, 'Expected the merged R11 VPK')
     old, new = Models(base), Models(candidate)
     check(old.directory.keys() == new.directory.keys() and len(old.directory) == 57,
           'Resource inventory changed')
@@ -61,28 +77,8 @@ def compare(base, candidate, folder):
     check(changed == expected.keys(), f'Unexpected revision paths {changed ^ expected.keys()}')
     for path, key in expected.items():
         before, after = [list(s2.blocks(pkg.read(path))) for pkg in (old, new)]
-        for suffix, _ in skin.placements(fits[key]):
-            a, b = draw(before, suffix), draw(after, suffix)
-            check(a[1:3] == b[1:3], 'Visibility changed for ' + key + suffix)
-            if suffix == CHANGED[key]:
-                verts_a, verts_b = a[0][0][1], b[0][0][1]
-                check(verts_a != verts_b, 'No geometry change for ' + key)
-                check(len(verts_a) == len(verts_b) and a[0][1] == b[0][1], 'Topology changed for ' + key)
-                # Only positions and tangent frames can change in a cap vertex.
-                for u, v in zip(rigid.SKINNED.iter_unpack(verts_a), rigid.SKINNED.iter_unpack(verts_b)):
-                    check(u[3:5] == v[3:5] and u[6:] == v[6:], 'UVs or skinning changed for ' + key)
-                check(a[5:] == b[5:], 'Travel or solver changed for ' + key)
-                # A resized cap moves the anchor with its new bind transform.
-                fit = fits[key]
-                vertices, faces = hat.mesh(fit['profile'])
-                expected = placement.anchor_points(drape.apply(vertices, faces, fit), faces, fit)
-                check(all(math.dist(x, y) < .0001 for x, y in zip(b[3:5], expected)),
-                      'Wrong pivot or tip for ' + key)
-                if key in ('hero_bebop', 'hero_nano'):
-                    check(a[3:5] == b[3:5], 'Moving anchors changed for ' + key)
-            else:
-                check(a == b, 'Protected draw or motion changed for ' + key + suffix)
-    print('48 identical resources. Nine fits preserve topology, UVs, weights, travel and solver.')
+        check_hat(before, after, key, fits[key])
+    print('55 identical resources. Only two hat fits and their bounds changed. Moving positions preserved.')
     clearance(new, folder, fits)
 
 
