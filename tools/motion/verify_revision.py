@@ -1,4 +1,4 @@
-"""Compare the R12 release with merged R11, including animated hat draw streams."""
+"""Compare the R13 release with merged R12, including animated hat draw streams."""
 import argparse
 import math
 import hashlib
@@ -8,7 +8,7 @@ from pathlib import Path
 from verify_swing import drape, hat, placement, Models, check, kvread, mechanism, rigid, s2, skin, worker
 
 
-BASE = 'fb04132d3c887b163fb517b706e0b05f3b8742d13c139257a94b52bc74565b66'
+BASE = 'a277a74224d17713f6f382f2840adcd4c90c8796df36a84b62eda8a12867c7ce'
 CHANGED = {'hero_bebop', 'hero_nano'}
 
 # Keep all 17 placements, including Rat King's primary and shoulder mouse.
@@ -22,7 +22,7 @@ SWING_FITS = {
 
 
 def check_hat(before, after, key, fit):
-    # Recreate only the hat from the R11 joints. Bound the allowed changes to
+    # Recreate only the hat from the R12 joints. Bound the allowed changes to
     # positions, normals and tangents of the seat, plus the derived mesh bounds.
     ctrl = kvread.loads(dict(before)['CTRL'])
     cap, = [m for m in ctrl['embedded_meshes'] if m['m_Name'] == skin.NAME]
@@ -67,7 +67,7 @@ def clearance(package, folder, fits):
 
 
 def compare(base, candidate, folder):
-    check(hashlib.sha256(base.read_bytes()).hexdigest() == BASE, 'Expected the merged R11 VPK')
+    check(hashlib.sha256(base.read_bytes()).hexdigest() == BASE, 'Expected the merged R12 VPK')
     old, new = Models(base), Models(candidate)
     check(old.directory.keys() == new.directory.keys() and len(old.directory) == 57,
           'Resource inventory changed')
