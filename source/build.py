@@ -21,7 +21,7 @@ PRIVATE = ROOT/'private'
 ROSTER = 'scripts/heroes.vdata_c'
 MODLOCK = os.getenv('MODLOCK','modlock')
 ENV = dict(os.environ,MODLOCK_NO_UPDATE_CHECK='1')
-VERSION = 'deadlock-santa-hats-r8.vpk'
+VERSION = 'deadlock-santa-hats-r9.vpk'
 
 
 def check(condition, message):
@@ -249,6 +249,21 @@ def cached_paths(z,table):
     return paths
 
 
+# Only these changes to the approved R3 base fits address measured contacts.
+# Keep the original side, profile and attachment joint. Inflated Viscous
+# has a separate placement, which first appeared in the R5 table.
+CLEARANCE_FIXES = {
+    'hero_baba': dict(fall=-75, reach=2, lift=2.25, travel=3.6,
+                      relief=[[[7, 0, .7], [3.5, 6, 2.2], [1.05, 0, 1]],
+                              [[-4, 1.3, 7.25], [2.95, 3.3, 2.6], [1.15, 0, 0]]],
+                      lining=[.12, .08, .6]),
+    'hero_punkgoat': dict(fall=110, reach=1, lift=1.1, travel=2.905, lining=[.2, .2, .1]),
+    'hero_viscous': dict(fall=115, radii=[9.75, 9.45, 8.6],
+                         center=[.326615, .000011, 90.79302],
+                         reach=1.05, lift=.86, travel=4.),
+}
+
+
 def main():
     args=argparse.ArgumentParser()
     args.add_argument('--input',type=Path,default=PRIVATE/'deadlock-hero-models.zip')
@@ -268,8 +283,9 @@ def main():
         check(set(released)==set(fits), 'Fit list must match the exported release roster')
         baseline=json.loads((ROOT/'source'/'fits-r3.json').read_text())
         for hero in ('hero_fencer','hero_baba','hero_punkgoat','hero_viscous','hero_frank'):
-            check({k:v for k,v in fits[hero].items() if k!='inflated'}==baseline[hero],
-                  f'{hero} must retain the approved Round 3 base fit')
+            expected = dict(baseline[hero], **CLEARANCE_FIXES.get(hero, {}))
+            check({k:v for k,v in fits[hero].items() if k!='inflated'} == expected,
+                  f'{hero} must retain the reviewed base fit')
         for hero,fit in fits.items():
             for suffix,cap in skin.placements(fit):
                 if suffix=='_carry':

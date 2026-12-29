@@ -12,6 +12,9 @@ fi
 if [ "${1:-}" = "--poses" ]; then
     shift
     "${PYTHON:-python3}" -B "$HERE/verify_poses.py" "$@"
+elif [ "${1:-}" = "--revision" ]; then
+    shift
+    "${PYTHON:-python3}" -B "$HERE/verify_revision.py" "$@"
 else
     "${PYTHON:-python3}" -B "$HERE/verify_swing.py" "$@"
 fi

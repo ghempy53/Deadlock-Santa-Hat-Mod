@@ -33,6 +33,10 @@ Violet’s −118° fall gives a 10.92-unit arm. The 2.20-unit limit corresponds
 
 Compare the front, both profiles and the rear. Check placement during animation and hero select. Make room in the hat for hair, gear and ears. Preserve all original draws, morphs, skin weights and material assignments at every detail level. Verify the exported package again after each change.
 
+### Protecting reviewed fits
+
+The builder compares Apollo and Victor with their exact Round 3 base placements. For Baba, Billy and normal Viscous it accepts only the measured [clearance adjustments](../source/build.py) on those same placements. Keep the inflated form separate. A file can contain more than one hat. The [revision check](../tools/motion/README.md#revision-check) compares the other draw’s geometry, visibility and motion controls when only one fit changes.
+
 ### Wraith’s fedora
 
 The fedora shares a draw with the coat. [wraith.py](../source/wraith.py) uses Source 2 Viewer CLI to decode the reviewed body at three levels of detail. It enables those levels only in a temporary export. It appends two alternate index buffers per level, one for the hat cards and one for the clothing. Only the fedora, feather and hat cards collapse to zero-area triangles. The original index blocks stay intact. The hand cards have their own mesh.
