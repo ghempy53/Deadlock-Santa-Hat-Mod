@@ -29,6 +29,12 @@ The reference is Apollo. A slightly oval cuff, a low crown, a five-degree backwa
 
 Compare the front, both profiles and the rear. Check placement during animation and hero select. Make room in the hat for hair, gear and ears. Preserve all original draws, morphs, skin weights and material assignments at every detail level. Verify the exported package again after each change.
 
+### Wraith’s fedora
+
+The fedora shares a draw with the coat. [wraith.py](../source/wraith.py) uses Source 2 Viewer CLI to decode the reviewed body at three levels of detail. It enables those levels only in a temporary export. It appends two alternate index buffers per level, one for the hat cards and one for the clothing. Only the fedora, feather and hat cards collapse to zero-area triangles. The original index blocks stay intact. The hand cards have their own mesh.
+
+A different model hash, unexpected draw layout or changed clothing indices stops the build. Check the face, hair, coat and hand cards in the exported model before accepting a new source. [verify_original.py](../tools/verify_original.py) independently checks the exact triangle selections, all original buffers and the six changed bindings. All other heroes keep their original bindings.
+
 ## Release workflow
 
 Use a fresh branch from the verified default branch. Keep raw exports, extracted game resources and local renders in `private/` or `build/`. Rebuild in a separate directory, check the actual VPK and review the file list before committing. Keep one root VPK tracked by Git LFS and update the filename, digest and size together. Submit the branch for review and leave merging to the maintainer.

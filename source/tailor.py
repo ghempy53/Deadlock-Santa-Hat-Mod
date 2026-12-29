@@ -15,11 +15,16 @@ def paige(x,y,z,center):
 
 
 def graves(x,y,z,center):
+    # Seat the cuff on the fringe and temples, then sweep it up over both buns.
     a,b,c=center
     x,y,z=x-a,y-b,z-c
-    w=hat._smooth((-x+2.35)/6.5)*hat._smooth((abs(y)+1.75)/5.95)*hat._smooth((10.9-z)/6.4)
-    x+=w*1.29
-    z+=1.76*w
+    base=hat._smooth((10.9-z)/6.4)
+    buns=hat._smooth((-x+2.35)/6.5)*hat._smooth((abs(y)+1.75)/5.95)*base
+    temples=exp(-((x-.96)/3.52)**2)*hat._smooth((abs(y)-.65)/3.95)*base
+    fringe=hat._smooth((x-.2)/5.)*base
+    x+=1.63*buns-.47*fringe
+    y*=1.-.11*temples
+    z+=2.1*buns-1.35*temples-.53*fringe
     return x+a,y+b,z+c
 
 
@@ -220,21 +225,21 @@ def ivy(x, y, z, center):
     return x+a,y+b,z+c
 
 
-def ratking(x, y, z, center):
-    # Keep the lower frame visible under the fur. Round the shoulders over the spires.
-    a,b,c = center
-    x,y,z = x-a,y-b,z-c
-    core = hat._smooth((x+14.)/8.)
-    shoulder = hat._smooth((z-4.)/10.)*core
-    y *= 1.+.1*shoulder
-    x += 1.06*shoulder*hat._smooth((x+.5)/4.5)
-    z += 3.78*hat._smooth((z-4.)/9.8)*core
-    base = hat._smooth((11.-z)/8.)
-    ear = hat._smooth((abs(y)-3.)/5.5)*hat._smooth((-x+5.)/8.)
-    z -= base*(2.75-1.62*ear)
-    x *= 1.-.09*base
-    y *= 1.-.045*base
-    return x+a,y+b,z+c
+def ratking(x,y,z,center):
+    # Keep the upper fold tall enough for the metal crown. Pull the cuff
+    # inward at the temples and arch back up around the base of each ear.
+    a,b,c=center
+    x,y,z=x-a,y-b,z-c
+    droop=hat._smooth((-y-6.)/9.)*hat._smooth((z-5.)/7.)
+    shell=hat._smooth((z-5.)/11.)
+    seat=1.-shell
+    arch=hat._smooth((-x+4.)/10.)*hat._smooth((abs(y)-2.)/5.)*seat
+    edge=hat._smooth((14.-z)/7.)
+    x=x*(1.-.23*seat-.05*edge)+.95*seat+.4*shell+2.5*arch
+    y=y*(1.-.03*seat+.035*shell-.13*edge)
+    brow=hat._smooth((x+3.)/4.)*edge*(1.+.85*hat._smooth((abs(y)-3.)/5.))
+    z=z*(1.-.22*seat)-1.05*seat+3.35*shell+2.6*arch-3.65*droop-.78*brow
+    return a+x,b+y,c+z
 
 
 def rem(x, y, z, center):
@@ -244,15 +249,6 @@ def rem(x, y, z, center):
     side = hat._smooth((-y+2.)/8.)
     y *= 1.-.30*side
     x *= 1.-.08*side
-    return x+a,y+b,z+c
-
-
-def _wraith(x,y,z,center):
-    a,b,c=center
-    x,y,z=x-a,y-b,z-c
-    # Follow the existing slanted brim toward the bow and cards.
-    seat=hat._smooth((6.9-z-.18*x-.26*y)/5.4)
-    z-=seat*(.35+1.08*hat._smooth((x+1.7)/6.1)+.2*hat._smooth((-y-1)/4.2))
     return x+a,y+b,z+c
 
 
@@ -282,7 +278,6 @@ _CUTS = {
     'models/heroes_wip/necro/necro.vmdl_c': graves,
     'models/heroes_wip/chessmaster/chessmaster.vmdl_c': solomon,
     'models/heroes_staging/mirage_v2/mirage.vmdl_c': mirage,
-    'models/heroes_wip/wraith/wraith.vmdl_c': _wraith,
     'models/heroes_wip/artist/artist.vmdl_c': _violet,
     'models/heroes_wip/nurse/nurse.vmdl_c': _harrow,
     'models/heroes_wip/ivy/ivy.vmdl_c': ivy,

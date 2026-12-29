@@ -62,8 +62,14 @@ class FitTests(unittest.TestCase):
         for hero in ('ghost','unicorn','bookworm','priest','hornet'):
             key = 'hero_'+hero
             self.assertLess(self.old[key]['fall']*self.current[key]['fall'],0)
-        for hero in ('ratking','werewolf','tengu'):
+        for hero in ('werewolf','tengu'):
             self.assertGreater(abs(self.current['hero_'+hero]['fall']),140)
+        # Keep the pom behind Rat King's head and out of the shoulder fur.
+        f=self.current['hero_ratking']
+        vs,ts=hat.mesh(f['profile'])
+        _,tip=placement.anchor_points(drape.apply(vs,ts,f),ts,f)
+        self.assertLess(tip[0],f['center'][0])
+        self.assertLess(tip[1],f['center'][1]-17)
         self.assertLess(self.current['hero_forge']['center'][2],self.old['hero_forge']['center'][2])
 
     def test_alternate_visibility(self):
@@ -132,6 +138,31 @@ class FitTests(unittest.TestCase):
                     self.assertGreater((n[:,None,:]*faces[:,:,3:6]).sum(axis=2).min(),0)
                     count += 1
         self.assertEqual(count,53)
+
+    def test_refitted_cuffs(self):
+        def band(key):
+            f=self.current['hero_'+key]
+            vs,ts=hat.mesh(f['profile'])
+            pose=np.asarray(drape.apply(vs,ts,f))
+            start=len(hat._crown(f['profile']).points)
+            end=-len(hat._pom(f['profile']).points)
+            x,y,z=pose[start:end,:3].T
+            return x-f['center'][0],y-f['center'][1],z
+
+        # Graves's temples and fringe should sit lower than the rear buns.
+        x,y,z=band('necro')
+        self.assertLess(z[(abs(x)<1)&(abs(y)>4)].min(),85)
+        self.assertLess(z[(x>2)&(abs(y)<1)].min(),84)
+        self.assertGreater(z[(x<0)&(abs(y)<1)].min(),87)
+        # Wraith's back edge rests on her hair, with the brow clear.
+        x,y,z=band('wraith')
+        self.assertLess(z[(x<0)&(abs(y)<1)].min(),90)
+        self.assertGreater(z[(x>2)&(abs(y)<1)].min(),89)
+        # Seat Rat King's cuff under the crown points and arch over the ears.
+        x,y,z=band('ratking')
+        self.assertLess(z[(x>2)&(abs(y)<1)].min(),91.5)
+        self.assertLess(abs(y).max(),11)
+        self.assertGreater(z[(x<-2)&(abs(y)>6)].max(),99)
 
     def test_bebop_brim(self):
         fit = self.current['hero_bebop']
