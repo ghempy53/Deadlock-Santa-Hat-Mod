@@ -14,20 +14,6 @@ def paige(x,y,z,center):
     return x+a,y+b,z+c
 
 
-def graves(x,y,z,center):
-    # Seat the cuff on the fringe and temples, then sweep it up over both buns.
-    a,b,c=center
-    x,y,z=x-a,y-b,z-c
-    base=hat._smooth((10.9-z)/6.4)
-    buns=hat._smooth((-x+2.35)/6.5)*hat._smooth((abs(y)+1.75)/5.95)*base
-    temples=exp(-((x-.96)/3.52)**2)*hat._smooth((abs(y)-.65)/3.95)*base
-    fringe=hat._smooth((x-.2)/5.)*base
-    x+=1.63*buns-.47*fringe
-    y*=1.-.11*temples
-    z+=2.1*buns-1.35*temples-.53*fringe
-    return x+a,y+b,z+c
-
-
 def solomon(x,y,z,center):
     a,b,c=center
     x,y,z=x-a,y-b,z-c
@@ -174,6 +160,28 @@ def _calico_fold(u, j, center):
     return x+center[0],y+center[1],z+center[2]
 
 
+def _calico_seat(x, y, z, v, center, fur):
+    # Follow the hairline on the cat side, tapering into the stationary fold.
+    # Keep the inner edge of the rolled cuff seated against the hair.
+    dx, dy, dz = (a-b for a,b in zip((x,y,z), center))
+    smooth = hat._smooth
+    if fur:
+        row = round(v*15)
+        roll = smooth((row-1.)/3.5)*smooth((14.-row)/4.)
+        side = smooth((dy-1.4)/3.9)
+        front = exp(-((dx-.5)/4.5)**2)
+        x += .58*roll*smooth((-dx-4.)/4.6)
+        y -= side*roll*(.9 + .44*front*smooth(dz/1.8))
+        z -= .65*side*front*smooth((dz+.15)/2.4)
+        z += .7*side*front*smooth(-dz/1.6)
+    elif 1 <= (row := round(v*(len(hat._CUTS)+1))) <= 9:
+        side = smooth((dy-1.7)/3.)*smooth((10-row)/2.)
+        nape = smooth((dy-2.)/2.4)*smooth((4.6-dz)/1.3)*smooth((-dx-1.)/2.)*smooth((dx+9.1)/1.5)
+        x += .6*smooth((4.8-dz)/3.)*smooth((-dx-4.)/3.) - .2*nape
+        y -= .45*side*(1. + smooth((dx+3.)/2.)) + .9*nape
+    return x, y, z
+
+
 def calico(x,y,z,center):
     # Two-stage roll. The velvet takes the bun's volume while the cuff hugs the hairline.
     a,b,c=center
@@ -206,8 +214,25 @@ def mirage(x,y,z,center):
     return x+a,y+b,z+c
 
 
+def _mirage_taper(x, y, z, center, v, fur):
+    # Slim the sides and lower the velvet. Retain extra depth over the
+    # hair knot and fade out the lateral taper toward the pom attachment.
+    q, r, s = (a-b for a, b in zip((x,y,z), center))
+    front = hat._smooth((q-1.)/4.)
+    back = hat._smooth((-q-2.)/6.)
+    outside = hat._smooth((abs(r)-2.)/4.)
+    upper = hat._smooth((s-3.)/4.)
+    high = 0. if fur else upper*(1.-hat._smooth((v-.53)/.37))
+    x -= .105*q*(.38*outside+.6*high)
+    y -= .149*r*(.25+.65*front+.35*back+.55*high)
+    z -= .146*max(s-3.,0.)*upper*(1.-.68*back)
+    if fur:
+        z -= .05*(s-.4)*(1.-hat._smooth((s-2.)/2.5))
+    return x, y, z
+
+
 def ratking(x,y,z,center):
-    # Keep the upper fold tall enough for the metal crown. Pull the cuff
+    # The five spires are hidden. Round off the upper fold, draw the cuff
     # inward at the temples and arch back up around the base of each ear.
     a,b,c=center
     x,y,z=x-a,y-b,z-c
@@ -219,7 +244,9 @@ def ratking(x,y,z,center):
     x=x*(1.-.23*seat-.05*edge)+.95*seat+.4*shell+2.5*arch
     y=y*(1.-.03*seat+.035*shell-.13*edge)
     brow=hat._smooth((x+3.)/4.)*edge*(1.+.85*hat._smooth((abs(y)-3.)/5.))
-    z=z*(1.-.22*seat)-1.05*seat+3.35*shell+2.6*arch-3.65*droop-.78*brow
+    z=z*(1.-.11*seat)-1.05*seat+2.6*arch-2.15*droop-.78*brow
+    x*=1.-.13*shell
+    y*=1.-.09*shell
     return a+x,b+y,c+z
 
 
@@ -246,7 +273,6 @@ def _harrow(x,y,z,center):
 
 _CUTS = {
     'models/heroes_staging/viper/viper.vmdl_c': viper,
-    'models/heroes_wip/necro/necro.vmdl_c': graves,
     'models/heroes_wip/chessmaster/chessmaster.vmdl_c': solomon,
     'models/heroes_staging/mirage_v2/mirage.vmdl_c': mirage,
     'models/heroes_wip/artist/artist.vmdl_c': _violet,
@@ -415,6 +441,39 @@ def shape(fitted, triangles, fit):
                 z -= .35*tuck
         if i <= end and cut is _bebop and fit.get('cinch'):
             x, y, z = _bebop_fold(x, y, z, v[6], v[7], fit)
+        if cut is _bebop and fit.get('cinch'):
+            # Fit the roll and lower crown together. Keep room around
+            # the rivets above the optics and at the rear of the head.
+            a, b, h = x-cx, y-cy, z-cz
+            smooth = hat._smooth
+            seat = smooth((7.6-h)/5.45)
+            seat *= 1. - .85*smooth((abs(a)-3.)/2.35)*smooth((h-2.15)/1.55)
+            x -= .08*a*seat
+            y -= .08*b*seat
+            if i <= end:
+                # Narrow the rear and open a pocket for the shoulder stud
+                # at full retraction. End the adjustment before the hinge.
+                w = smooth((h-3.15)/3.65)*smooth((12.5-h)/3.5)
+                w *= smooth(10.-27.*v[7])
+                w *= smooth((a+4.4)/4.2 + smooth((h-5.25)/2.35))
+                x += w*(1.1-.27*a)
+                pocket = smooth((b+1.7)/3.2)*smooth((7.15-a)/4.6)
+                y += w*(1.05*pocket*smooth((h-4.2)/4.5) + .55*smooth((-b-2.7)/1.8))
+            else:
+                # Lift the lining and cant the white roll away from the plate.
+                inside = smooth((.265-min(v[7], 1.-v[7]))/.23)
+                z += .045*b + .32*inside
+        if cut is calico:
+            x, y, z = _calico_seat(x, y, z, v[7], fit['center'], i > end)
+        if cut is mirage:
+            x, y, z = _mirage_taper(x, y, z, fit['center'], v[7], i > end)
+        if cut is ratking and i <= end:
+            # Blend the last five rings back into the knot inside the pom.
+            # The cuff, lower crown and the rigid ball keep their placements.
+            tuck = hat._smooth((v[7]*(len(hat._CUTS)+1)-21.)/5.)
+            x += tuck*(v[0]+offset[0]-x)
+            y += tuck*(v[1]+offset[1]-y)
+            z += tuck*(v[2]+offset[2]-z)
         adjusted[i] = (x,y,z) + tuple(v[3:])
 
     if fit.get('path') == 'models/heroes_wip/ivy/ivy.vmdl_c':

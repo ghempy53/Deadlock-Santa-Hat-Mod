@@ -228,20 +228,22 @@ class FitTests(unittest.TestCase):
             x,y,z=pose[start:end,:3].T
             return x-f['center'][0],y-f['center'][1],z
 
-        # Graves's temples and fringe should sit lower than the rear buns.
+        # Without the buns, the roll follows the hair down to the nape.
         x,y,z=band('necro')
         self.assertLess(z[(abs(x)<1)&(abs(y)>4)].min(),85)
         self.assertLess(z[(x>2)&(abs(y)<1)].min(),84)
-        self.assertGreater(z[(x<0)&(abs(y)<1)].min(),87)
+        rear = z[(x<0)&(abs(y)<1)].min()
+        self.assertGreater(rear,83)
+        self.assertLess(rear,85)
         # Wraith's back edge rests on her hair, with the brow clear.
         x,y,z=band('wraith')
         self.assertLess(z[(x<0)&(abs(y)<1)].min(),90)
         self.assertGreater(z[(x>2)&(abs(y)<1)].min(),89)
-        # Seat Rat King's cuff under the crown points and arch over the ears.
+        # Seat Rat King's cuff over the remaining crown base and arch over the ears.
         x,y,z=band('ratking')
         self.assertLess(z[(x>2)&(abs(y)<1)].min(),91.5)
         self.assertLess(abs(y).max(),11)
-        self.assertGreater(z[(x<-2)&(abs(y)>6)].max(),99)
+        self.assertGreater(z[(x<-2)&(abs(y)>6)].max(),97.5)
 
     def test_three_folds(self):
         # Keep the cloth seam welded and the ball round through each custom bend.
@@ -283,6 +285,24 @@ class FitTests(unittest.TestCase):
         self.assertGreater(front[:,2].min()-side[:,2].min(),.9)
         self.assertLess(band[:,0].max(),8.2)
         self.assertLess(abs(band[:,1]).max(),6.15)
+
+    def test_revised_knots_inside_poms(self):
+        # The end of the red cloth must stay inside the ball, even when
+        # the two pieces are fitted separately. Check the duplicated tip vertices.
+        for hero in ('bebop', 'nano', 'necro', 'unicorn', 'mirage', 'ratking',
+                     'nurse', 'magician', 'bookworm'):
+            with self.subTest(hero=hero):
+                fit = self.current['hero_'+hero]
+                profile = fit['profile']
+                vs, ts = hat.mesh(profile)
+                fitted = drape.apply(vs, ts, fit)
+                _, center = placement.anchor_points(fitted, ts, fit)
+                points = np.array(fitted)[:, :3]
+                ball = points[-len(hat._pom(profile).points):]
+                inner = np.linalg.norm(ball - center, axis=1).min()
+                cap = hat._crown(profile)
+                knot = points[len(cap.points)-cap.n:len(cap.points)]
+                self.assertLess(np.linalg.norm(knot-center, axis=1).max(), inner)
 
     def test_celeste_brim(self):
         fit = self.current['hero_unicorn']

@@ -35,6 +35,17 @@ LOCKED = {
 # Independently reviewed triangle masks, not the builder's stream digests.
 # An empty tuple indicates a dedicated hat draw with no other surfaces.
 HEADWEAR = {
+    'models/heroes_wip/ratking/ratking.vmdl_c': ('ratking_model', 2, (
+        'd57789dced389b634ad1dd18dfdbdc3af29f7326675c8b650dba67976d718d30',
+        '8a1d42f7d56136fc9966f69070b9c96aa76954002633c8b68864190a0677a63a',
+        '17a78f819fa119ddc26c4330a33cf3985c2cba7546b2aa902b17ca6d2950efff',
+        'a7202fec3a6dbc9a18b1bbadfe39628a6907f013f1675d008b8187839dce22f8')),
+    # Only the two bun clusters on necro_hair. Both face meshes stay intact.
+    'models/heroes_wip/necro/necro.vmdl_c': ('necro', 1, (
+        '1b4db86fb8b4e77dfc99a6e12834f5e0d03f27e1c29bf1f31dfb46d9f1b4f199',
+        '9dc40e3c8c7fd9461ff7cad0f78dd269429d84af84421979dc851868ebf661c9',
+        'ea262ac119a9b4eaab0346e3655f323fca7b8846972edcff952d05940b260340',
+        '240bb1dd584800020fd230172e734a6d84e830ffb4cf4720542b454efb63620c')),
     'models/heroes_wip/drifter/drifter.vmdl_c': ('drifter_model', 0, (
         '226aa47e3c5e482650824191f99122fdfd541238bea6bf5d3daf0b97824d9798',
         'acdd5eea2a0ac0319dabf4c82e3f8518a3ed7262e3aa1018b73ad8bcbcddb9da',
@@ -81,11 +92,12 @@ def check_selection(old, new, digest):
 def check_headwear(src, dst, expected, rule, first=0):
     import numpy as np
     base, target, masks = rule
+    slot = 1 if base in ('necro', 'ratking_model') else 0
     names = [base] + [base+'_lod'+str(i) for i in range(1, len(masks) or 4)]
     before, after = wraith.export(src, names), wraith.export(dst, names)
     for lod, name in enumerate(names):
         mesh, = [m for m in expected['embedded_meshes'] if m['m_Name'] == name]
-        stream = mesh['m_indexBuffers'][0]
+        stream = mesh['m_indexBuffers'][slot]
         scene, = kvread.loads(src[mesh['m_nDataBlock']][1])['m_sceneObjects']
         calls = scene['m_drawCalls']
         check(len(before[name]) == len(after[name]) == len(calls) > target, 'Missing draw')
@@ -93,10 +105,15 @@ def check_headwear(src, dst, expected, rule, first=0):
         for i, ((p, t), (v, u)) in enumerate(zip(before[name], after[name])):
             check(np.array_equal(p, v), 'Headwear vertices changed')
             if i == target:
+                check(calls[i]['m_indexBuffer']['m_hBuffer'] == slot, 'Unexpected mask binding')
+                if base == 'necro':
+                    check(calls[i]['m_material'].endswith('/necro_hair.vmat'), 'Wrong hair draw')
+                if base == 'ratking_model':
+                    check(calls[i]['m_material'].endswith('/ratking_gear.vmat'), 'Wrong crown draw')
                 check_selection(t, u, masks[lod] if masks else None)
             else:
                 check(np.array_equal(t, u), 'Neighboring draw changed')
-            if calls[i]['m_indexBuffer']['m_hBuffer'] == 0:
+            if calls[i]['m_indexBuffer']['m_hBuffer'] == slot:
                 raw.extend(u.astype('<u2').tobytes())
         # Include adjacent draws sharing the same stream, e.g. Holliday's barrel.
         offset = len(src) + first + lod

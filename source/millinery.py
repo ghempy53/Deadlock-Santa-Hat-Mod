@@ -27,7 +27,28 @@ def mo(xyz, triangles, lod):
     return np.ones(len(triangles), dtype=bool)
 
 
+def crown_points(xyz, triangles, lod):
+    """Only the five separate metal spires above Rat King's head."""
+    labels = wraith.islands(xyz, triangles)
+    high = np.full(len(xyz), -np.inf)
+    np.maximum.at(high, labels, xyz[triangles, 2].max(1))
+    # Keep connected gear outside the crown even if it reaches this height.
+    inside = np.ones(len(xyz), dtype=bool)
+    zone = ((xyz[:, 0] > 44) & (xyz[:, 0] < 57) & (abs(xyz[:, 1]) < 7)
+            & (xyz[:, 2] > 89))
+    np.logical_and.at(inside, labels, zone[triangles].all(1))
+    return (high[labels] > 110) & inside[labels]
+
+
 RULES = {
+    'models/heroes_wip/ratking/ratking.vmdl_c': (
+        '9c8828f6290ae66a1f0fe5a144d0337d2864020f7c0cf3b8401c9560c47547e6',
+        'ratking_model', 2, crown_points, (
+            '9752cac9e24f8fb0aec85fa084e032886749b57e6f0ad2e5d00ad2707cecf6a2',
+            '9cdd32dab1c2585c688de816edbe502056be14976692322597fc797efb4ba780',
+            '1f5c84350a3503a63ad1886b5fcb7d2ef58b9a6ecbb70577df48afe838278ea9',
+            '87ee01382ce383120bf47769bed902aad147ff10f18b67aab8f719edf1744bc3',
+        )),
     'models/heroes_staging/magician_v2/magician.vmdl_c': (
         '9bca0225e786e667d8a3189483f1f0057983a6cb29afd249617306d6f13c9936',
         'magician_body', 0, sinclair, (

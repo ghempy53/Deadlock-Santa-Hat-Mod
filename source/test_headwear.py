@@ -8,6 +8,28 @@ import headwear
 
 
 class HeadwearTests(unittest.TestCase):
+    def test_rat_king_masks_only_detached_tall_points(self):
+        # One spire, one low plate and one high part attached to a side rail.
+        xyz = np.array([[48, 1, 95], [47, 2, 96], [48, 2, 115],
+                        [51, 0, 95], [52, 0, 95], [51, 1, 97],
+                        [51, 3, 96], [51, 2, 97], [51, 2, 112],
+                        [51, 3, 96], [51, 10, 93], [50, 11, 95]])
+        faces = np.arange(12).reshape(-1, 3)
+        for lod in range(4):
+            selected = headwear.millinery.crown_points(xyz, faces, lod)
+            np.testing.assert_array_equal(selected, [True, False, False, False])
+
+    def test_graves_buns_keep_scalp_and_connected_locks(self):
+        # At a duplicated seam, the first strand enters a bun's sphere but
+        # continues to the nape. Both isolated coils should disappear.
+        xyz = np.array([[-8, 5, 86], [-9, 4, 85], [-7, 5, 85],
+                        [-8, 5, 86], [-9, 6, 81], [-7, 6, 82],
+                        [-9, 4, 88], [-7, 5, 89], [-8, 4, 89],
+                        [-9, -4, 88], [-7, -5, 89], [-8, -4, 89],
+                        [-8, 0, 88], [-7, 0, 87], [-9, 0, 88]], float)
+        mask = headwear.graves_buns(xyz, np.arange(15).reshape(5, 3), 0)
+        np.testing.assert_array_equal(mask, [False, False, True, True, False])
+
     def test_warden_chin_strap_survives_above_helmet_edge(self):
         # Two strap triangles meet at a duplicated seam above the cutoff.
         xyz = np.array([[1, 0, 94], [2, 1, 97], [3, 2, 98],

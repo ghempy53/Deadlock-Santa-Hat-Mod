@@ -4,6 +4,12 @@
 
 The [player guide](../README.md) covers installation. The [build guide](../tools/README.md) describes how to verify the package with your own game files. [Validation notes](validation.md) distinguish offline measurements from in-game observations.
 
+## Current review
+
+R11 changes nine primary fits from merged R10. Start with [the measured differences and remaining contacts](validation.md). R10 at `46c8671` is the verified rollback. The player merges and installs manually. Recheck the merged main payload before recommending it. The first Windows observation is Graves’s rear hairline.
+
+Use the original `cinch` and `side_fold` settings when comparing Bebop and Calico. Their R11 edits shape the seated velvet and cuff in [tailor.py](../source/tailor.py) while preserving the moving geometry. Test both the full view and the rear view. Rat King’s upper taper blends back into the knot for the final five rings. Keep the duplicate tip vertices inside the pom when changing the crown height.
+
 ## Where to make a change
 
 | Goal | Start here |
@@ -39,6 +45,10 @@ Compare the front, both profiles and the rear. Check placement during animation 
 ### Protecting reviewed fits
 
 The builder compares Apollo and Victor with their exact Round 3 base placements. For Baba, Billy and normal Viscous it accepts only the measured [clearance adjustments](../source/build.py) on those same placements. Keep the inflated form separate. A file can contain more than one hat. The [revision check](../tools/motion/README.md#revision-check) compares the other draw’s geometry, visibility and motion controls when only one fit changes.
+
+### Graves and Rat King
+
+Graves’s two buns and Rat King’s five metal crown points use the second index stream at all four detail levels. Keep the whole strand or gear component whenever any part extends outside its reviewed region. The independent verifier checks the material, stream, draw and exact hidden triangles. A change to either source requires a new comparison. For Graves, inspect the rear hairline and the Grim preset without the cap as well. For Rat King, check the base of each ear and the shoulder mouse with the smaller crown in place.
 
 ### Wraith’s fedora
 

@@ -1,4 +1,4 @@
-# Build and verify R10
+# Build and verify R11
 
 Run these commands from the repository root. A player only needs the [VPK](../README.md#install-on-windows). Developers need Git LFS, Python 3.9–3.12, Node 20+, Modlock v0.1.150 and Source 2 Viewer CLI. The example assumes the two binaries are on PATH. You can set the variables to their absolute paths instead.
 
@@ -46,11 +46,11 @@ set -e
 HEROES="$PWD/private/deadlock-hero-models.zip"
 FORMS="$PWD/private/deadlock-forms.zip"
 UTILITY="$PWD/private/deadlock-utility-v2.zip"
-WORK=$(mktemp -d "$PWD/build/r10.XXXXXXXX")
+WORK=$(mktemp -d "$PWD/build/r11.XXXXXXXX")
 cp -R source "$WORK/"
 python3 -B "$WORK/source/build.py" --input "$HEROES" --forms "$FORMS" \
   --utility "$UTILITY" --fits "$WORK/source/fits.json"
-VPK="$WORK/deadlock-santa-hats-r10.vpk"
+VPK="$WORK/deadlock-santa-hats-r11.vpk"
 python3 -B tools/verify_original.py "$VPK" "$HEROES" "$FORMS" "$UTILITY"
 python3 -B tools/verify_export.py "$VPK" source/fits.json
 python3 -B tools/verify_motion.py "$VPK" "$HEROES" source/fits.json "$FORMS" "$UTILITY"
@@ -59,7 +59,7 @@ python3 -B source/verify_lanes.py "$FORMS" source/forms.json
 python3 -B source/verify_lanes.py "$UTILITY" source/utility.json
 "$S2V" -i "$VPK" --test --threads 4
 shasum -a 256 "$VPK"
-cmp "$VPK" deadlock-santa-hats-r10.vpk
+cmp "$VPK" deadlock-santa-hats-r11.vpk
 ```
 
 For a previously verified pair of model-only archives, set HEROES and FORMS to the two corresponding paths under `private/models-r5/` and add `--model-cache` to the build command. This mode requires the exact path lists and SHA-256 values pinned in the v5 tables. It still requires the complete utility ZIP. The builder packs twice. For release review, also repeat the entire build in a fresh WORK directory.
