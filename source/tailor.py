@@ -264,6 +264,16 @@ def shape(fitted, triangles, fit):
             x -= (x-cx)*depth*inside
             y -= (y-cy)*width*inside
             z -= drop*inside*(.25+.75*front)
+            if fit.get('turnback'):
+                # Fold the inner fur toward the scalp to conceal the red
+                # crown underside. Leave the outside rows at full radius.
+                inset, lower = fit['turnback']
+                if cut is paige:
+                    # Ease into the high arch over her rear bun.
+                    inside *= 1.-.55*hat._smooth((cx-x+1.)/3.)*hat._smooth(abs(y-cy)/2.5)
+                x -= (x-cx)*inset*inside
+                y -= (y-cy)*inset*inside
+                z -= lower*inside
         if cut is haze and i>end:
             # Roll the inner fur back over the lining, following the smoke
             # opening. Keep the outer arch and escaping strands untouched.

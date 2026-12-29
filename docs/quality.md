@@ -1,59 +1,59 @@
-# Santa Hats R7 · Fit review
+# Santa Hats R8 · Fit review
 
-**73 of 92 attachments reached 9.5 in offline review.** 19 remain below target. The 16 additional mesh presets share their parent fit and are excluded from this count. [Verification and limits](validation.md) give the evidence behind the ratings.
+**82 of 92 attachments reached 9.5 in offline review.** 10 remain below target. The 16 additional mesh presets share their parent fit and are excluded from this count. [Verification and limits](validation.md) give the evidence behind the ratings.
 
 Each category is out of 10. Violet defines the visual 10. Overall is a separate artistic assessment of the silhouette, integration and movement, with extra weight on visible defects. A score of 9 indicates a good fit with a repeatable compromise. Scores below 9 flag a conspicuous concern in that category. Preservation scores reflect the structural audit against the original models, allowing only reviewed headwear masks.
 
 Hair includes nearby ears, equipment or the mounting surface. Orbit rates visible clipping around the static fit. View estimates rear visibility in a studio camera. Motion covers sampled clearance or rigid binding. None of these scores establishes live gameplay quality.
 
-**Contacts** counts neutral crossings / crossings including forced swing limits / sampled times. These are contacts with the loose fold or pom. Hidden groups were sometimes forced on. Several poses can come from one gesture. A count is neither a frame rate nor a visibility measurement. For board pieces the study covered the whole board together.
+The **Contacts** column lists neutral crossings, crossings including forced swing limits and total sampled times, in that order. It covers the loose fold and pom. Several poses can come from one gesture. Some tests force hidden helpers into view, so the counts cannot predict how often clipping appears during play. The board study covers all active pieces together.
 
 ## Roster
 
 | Fit | Brim | Hair | Shape | Orbit | Preserved | View | Motion | Overall | Contacts | Finding |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| Abrams | 9.7 | 9.5 | 9.6 | 9.6 | 10 | 9.4 | 8.9 | **9.4** | 0 / 19 / 88 | New fur roll covers the lining above the glasses. Wide deflections can reach the upper body. |
+| Abrams | 9.7 | 9.5 | 9.6 | 9.6 | 10 | 9.5 | 9.7 | 9.6 | 0 / 0 / 88 | More lift clears the collar even at the sampled swing limits. The inner roll covers the nape. |
 | Apollo | 9.6 | 9.6 | 9.9 | 9.4 | 10 | 9.9 | 9.1 | 9.6 | 0 / 57 / 57 | Approved longer swing remains visible. Six of 128 fixed-head tests touch the body at high travel. |
 | Baba | 9.4 | 9.6 | 9.8 | 9.2 | 10 | 9.7 | 8.5 | **9.3** | 11 / 67 / 67 | Approved fold retained. Cuff contact, an idle crossing and wide pom swings remain. |
-| Bebop | 9.6 | 9.7 | 9.5 | 9.7 | 10 | 9.4 | 8.8 | **9.4** | 9 / 10 / 110 | High front keeps both optics open and the sides cup the plates. Cast animation crosses the moving hat. |
+| Bebop | 9.6 | 9.7 | 9.5 | 9.6 | 10 | 9.5 | 8.9 | **9.4** | 9 / 9 / 110 | Both optics stay clear at full detail. The shorter swing reduces overlap but the retracting head still crosses the fold. Lining can show through the distant eye opening. |
 | Billy | 9.5 | 9.6 | 9.8 | 9 | 10 | 9.7 | 9 | **9.4** | 0 / 45 / 45 | Approved horn openings retained. Horns meet the crown and the pom can touch at maximum travel. |
-| Calico | 9.7 | 9.6 | 9.4 | 9.6 | 10 | 9.3 | 8.4 | **9.2** | 18 / 18 / 110 | Fuller rear fur and velvet enclose the bun. The shoulder cat still crosses during slides and jumps. Neutral flags fell from 39 to 18. |
-| Celeste | 9.6 | 9.6 | 9.7 | 9.5 | 10 | 9.4 | 8.8 | **9.4** | 11 / 11 / 65 | Brow and rear arches make space for the horn and ribbon. Repeated zipline contact. |
-| Deadman Danny | 9.6 | 9.6 | 9.5 | 9.6 | 10 | 9.3 | 9.5 | 9.5 | 0 / 5 / 51 | Shaped the fold around the collar. Tether crossings cleared. At oblique rear angles a shoulder spike can hide the pom. |
-| Drifter | 9.5 | 9.5 | 9.6 | 9.5 | 10 | 9.4 | 8.8 | **9.3** | 8 / 16 / 60 | Replaced the visor and cap, leaving the mantle intact. Zipline contact remains. |
-| Dynamo | 9.6 | 9.6 | 9.6 | 9.6 | 10 | 9.4 | 8.9 | **9.4** | 8 / 11 / 93 | Rounded band sits evenly. A zipline pose brings moving geometry into the fold. |
+| Calico | 9.7 | 9.7 | 9.5 | 9.6 | 10 | 9.4 | 9.1 | **9.4** | 4 / 4 / 110 | Bun stays covered in both head presets. The shoulder cat clears 60 slide keys. Four contacts remain during jumps and casts. |
+| Celeste | 9.7 | 9.6 | 9.6 | 9.6 | 10 | 9.5 | 9.3 | 9.5 | 0 / 11 / 65 | Reshaped the fold beside the ponytail. The horn and ribbon remain clear through 103 neutral zipline keys. Forced swings still reach the body. |
+| Deadman Danny | 9.6 | 9.6 | 9.5 | 9.6 | 10 | 9.3 | 9.5 | 9.5 | 0 / 5 / 51 | Shaped the fold around the collar. Tether poses stay clear at neutral swing. At oblique rear angles a shoulder spike can hide the pom. |
+| Drifter | 9.6 | 9.6 | 9.5 | 9.6 | 10 | 9.5 | 9.3 | 9.5 | 0 / 13 / 60 | Rearward fold clears all 69 neutral zipline keys in the detailed replay. Extreme swings can reach the arm. |
+| Dynamo | 9.7 | 9.6 | 9.6 | 9.7 | 10 | 9.7 | 9.3 | 9.5 | 0 / 0 / 93 | The opposite fold keeps the dome covered and the pom visible front and rear. All 117 zipline keys cleared. A denser stomp replay found three gun contacts. |
 | Graves | 9.8 | 9.8 | 9.7 | 9.7 | 10 | 9.7 | 9.8 | 9.8 | 0 / 0 / 71 | PR #2 retained. Cuff drops to the fringe and rises over both buns in both presets. |
 | Grey Talon | 9.6 | 9.6 | 9.7 | 9.6 | 10 | 9.5 | 9.4 | 9.5 | 1 / 1 / 110 | Side fall leaves room for the perched owl. One jump contact. |
 | Haze | 9.7 | 9.6 | 9.7 | 9.6 | 10 | 9.7 | 9.8 | 9.7 | 0 / 0 / 88 | Rolled the rear lining into the smoke opening. Live smoke opacity remains unknown. |
-| Holliday | 9.7 | 9.6 | 9.7 | 9.6 | 10 | 9.6 | 9.4 | 9.6 | 0 / 1 / 99 | Cowboy hat replaced. The cuff meets the temples without crowding the earrings. One new contact at an extreme. |
-| Infernus | 9.6 | 9.4 | 9.6 | 9.3 | 10 | 9.5 | 9 | **9.4** | 5 / 5 / 34 | Old brim replaced. Deeper inner fur reduces exposed lining. Flame hair touches the cuff and the emote can cross. |
-| Ivy | 9.5 | 9.6 | 9.5 | 9.5 | 10 | 9 | 8.5 | **9.2** | 15 / 15 / 108 | Beret replaced, ears and horns retained. The more lateral fall cuts neutral contacts from 29 to 15. Wings can still obscure the pom. |
+| Holliday | 9.7 | 9.6 | 9.7 | 9.6 | 10 | 9.6 | 9.4 | 9.6 | 0 / 1 / 99 | Cowboy hat replaced. The cuff leaves room for both earrings. One forced swing contact. |
+| Infernus | 9.7 | 9.5 | 9.6 | 9.6 | 10 | 9.5 | 9.4 | 9.5 | 1 / 1 / 34 | Cuff now turns under the temple and the fold gives the hand more room. One sampled emote contact. Flame hair can hide the rear edge. |
+| Ivy | 9.6 | 9.6 | 9.5 | 9.6 | 10 | 9 | 8.7 | **9.3** | 12 / 12 / 108 | Ears and horns remain clear. All 25 jump-start keys pass. The wings still obscure the pom and cut through the fold on the zipline. |
 | Kelvin | 9.6 | 9.6 | 9.6 | 9.6 | 10 | 9.4 | 9.2 | 9.5 | 0 / 10 / 90 | Deeper roll and raised side fall. The denser skating check still shows two light contacts. |
-| Krill | 9.5 | 9.5 | 9.6 | 9.5 | 10 | 9.4 | 9.2 | **9.4** | 3 / 6 / 110 | Rider keeps his own fit and raised sightline. Sand throw gives three neutral contacts. |
+| Krill | 9.6 | 9.5 | 9.6 | 9.6 | 10 | 9.4 | 9.3 | **9.4** | 2 / 3 / 110 | Rider keeps a clear sightline. Shaping around the throwing arm reduces sand throw contacts to two. |
 | Lady Geist | 9.6 | 9.5 | 9.7 | 9.5 | 10 | 9.6 | 9.4 | 9.5 | 1 / 1 / 110 | Asymmetric lift follows the swept hair. One slide recovery contact. |
 | Lash | 9.7 | 9.6 | 9.7 | 9.6 | 10 | 9.6 | 9.8 | 9.6 | 0 / 0 / 104 | A thicker inner rim follows both temples without changing the side fall. |
-| McGinnis | 9.6 | 9.6 | 9.6 | 9.6 | 10 | 9.5 | 9.8 | 9.6 | 0 / 0 / 59 | Front opening fits the hair. Low views through simplified hair can show the lining. |
+| McGinnis | 9.7 | 9.6 | 9.6 | 9.7 | 10 | 9.5 | 9.8 | 9.7 | 0 / 0 / 59 | Fuller inner fur closes the opening behind the hair. A sliver of red can remain at steep angles on a simplified head. |
 | Mina | 9.6 | 9.6 | 9.7 | 9.6 | 10 | 9.6 | 9.4 | 9.5 | 1 / 1 / 33 | Rear fall is visible on both heads. One throw contact. |
 | Mirage | 9.7 | 9.6 | 9.6 | 9.6 | 10 | 9.6 | 9.2 | 9.5 | 3 / 7 / 96 | Added a deeper rear roll around the knot. Three zipline contacts remain. |
-| Mo | 9.6 | 9.6 | 9.7 | 9.5 | 10 | 9.6 | 9.4 | 9.6 | 0 / 1 / 110 | Replaced the flat cap and lifted the fold. Neutral contacts fell from 11 to zero. One extreme remains. |
-| Nurse Harrow | 9.6 | 9.5 | 9.6 | 9.6 | 10 | 9.4 | 8.8 | **9.3** | 3 / 33 / 198 | Relief clears the pin. A little lining shows from below. Zipline and forced swings can cross. |
-| Paige | 9.6 | 9.6 | 9.7 | 9.6 | 10 | 9.6 | 9.7 | 9.6 | 0 / 0 / 33 | Rear arch clears the hair. Lining shows from below. No separate mesh for the extra face. |
+| Mo | 9.6 | 9.6 | 9.7 | 9.5 | 10 | 9.6 | 9.4 | 9.6 | 0 / 1 / 110 | Replaced the flat cap and lifted the fold. Neutral samples are clear. One extreme remains. |
+| Nurse Harrow | 9.7 | 9.6 | 9.5 | 9.7 | 10 | 9.6 | 9.8 | 9.6 | 0 / 0 / 198 | Rear fold keeps the pin clear and leaves room for the gun at full sampled swing. The pom is hidden head-on. |
+| Paige | 9.7 | 9.6 | 9.7 | 9.7 | 10 | 9.6 | 9.7 | 9.7 | 0 / 0 / 33 | Inner fur follows the arch over the bun and hides the underside. The extra face group has no separate mesh. |
 | Paradox | 9.5 | 9.6 | 9.6 | 9.5 | 10 | 9.6 | 9.7 | 9.6 | 0 / 0 / 110 | Fur follows the curve of the glass. The lower hem meets the housing. |
 | Pocket | 9.6 | 9.7 | 9.7 | 9.6 | 10 | 9.6 | 9.8 | 9.7 | 0 / 0 / 110 | The low band follows the hair beside the raised collar. Moving fold cleared all samples. |
 | Rat King | 9.6 | 9.7 | 9.4 | 9.6 | 10 | 9.6 | 9.8 | 9.5 | 0 / 0 / 99 | PR #2 retained. Tall velvet covers the metal crown while the brim hugs the ears. |
-| Rem | 9.7 | 9.6 | 9.7 | 9.6 | 10 | 9.7 | 9.8 | 9.7 | 0 / 0 / 46 | Seasonal and sleeping caps replaced. Fur turns under the brow. Reversing the drape cleared 17 neutral crossings. |
-| Seven | 9.2 | 9.6 | 9.6 | 9 | 10 | 9.5 | 9.8 | **9.4** | 0 / 0 / 97 | Full head and electrical deck retained. The circular socket meets the fur at all four levels. |
+| Rem | 9.7 | 9.6 | 9.7 | 9.6 | 10 | 9.7 | 9.8 | 9.7 | 0 / 0 / 46 | Seasonal and sleeping caps replaced. Fur turns under the brow. The reversed drape stays clear. |
+| Seven | 9.7 | 9.6 | 9.6 | 9.7 | 10 | 9.5 | 9.8 | 9.6 | 0 / 0 / 97 | Raised the brim just enough to clear the metal rim. The socket still meets the fur at every detail level. Head and electrical deck intact. |
 | Shiv | 9.6 | 9.6 | 9.7 | 9.6 | 10 | 9.6 | 9.5 | 9.6 | 0 / 1 / 88 | Hair stays outside the fur edge. One forced swing contact. |
 | Silver | 9.6 | 9.6 | 9.6 | 9.6 | 10 | 9.6 | 9.8 | 9.6 | 0 / 0 / 161 | Human form keeps its rearward fall over the hair. No sampled free-end contacts. |
 | Sinclair | 9.7 | 9.7 | 9.7 | 9.6 | 10 | 9.6 | 9.4 | 9.6 | 0 / 1 / 99 | Only the top hat disappears. The tighter fur rim leaves the porcelain head intact. One forced swing contact. |
-| Solomon | 9.7 | 9.7 | 9.6 | 9.7 | 10 | 9.5 | 9.8 | 9.6 | 0 / 0 / 131 | Fur wraps the hairline more closely. All five knight caps clear their ears. |
+| Solomon | 9.7 | 9.7 | 9.6 | 9.7 | 10 | 9.5 | 9.8 | 9.6 | 0 / 0 / 131 | Fur wraps the hairline. All five knight caps clear their ears. |
 | The Doorman | 9.7 | 9.7 | 9.7 | 9.6 | 10 | 9.6 | 9.6 | 9.7 | 0 / 0 / 88 | Uniform cap replaced. Curls stay outside the front edge and the pom clears the collar. |
-| Venator | 9.7 | 9.6 | 9.6 | 9.6 | 10 | 9.5 | 9.3 | 9.5 | 3 / 6 / 84 | Slimmer tilted cuff and a more lateral fall across both alternate heads. Skating contacts fell from six to three. |
+| Venator | 9.7 | 9.6 | 9.6 | 9.6 | 10 | 9.5 | 9.3 | 9.5 | 3 / 6 / 84 | Slimmer tilted cuff and a more lateral fall across both alternate heads. Three skating contacts remain. |
 | Victor | 9.7 | 9.6 | 9.8 | 9.7 | 10 | 9.6 | 9.8 | 9.7 | 0 / 0 / 33 | Approved weight and side profile retained. No sampled crossing of the free fold or pom. |
 | Vindicta | 9.6 | 9.6 | 9.7 | 9.6 | 10 | 9.6 | 9.8 | 9.6 | 0 / 0 / 110 | Fold reads from behind. Glow geometry touches the lower seam. |
 | Violet | 10 | 10 | 10 | 9.9 | 10 | 9.9 | 9.7 | 10 | 1 / 1 / 74 | Low tilted oval, exposed fringe and short rear-side fold set the reference. One landing contact. All bytes locked. |
 | Viscous | 9.4 | 9.4 | 9.8 | 8.9 | 10 | 9.7 | 8.9 | **9.3** | 0 / 101 / 101 | Approved movement retained. Outline meets fur and velvet. Pom can touch at full travel. |
-| Vyper | 9.5 | 9.6 | 9.6 | 9.5 | 10 | 9.5 | 9.1 | **9.4** | 0 / 11 / 108 | Taper fits between the fins. Full deflection can touch the body. |
+| Vyper | 9.7 | 9.6 | 9.6 | 9.6 | 10 | 9.6 | 9.7 | 9.6 | 0 / 0 / 108 | The lifted fold clears the fins and body throughout the sampled swings. Narrow side gaps can still show red from below. |
 | Warden | 9.7 | 9.7 | 9.7 | 9.7 | 10 | 9.6 | 9.2 | 9.6 | 3 / 4 / 101 | Helmet shell replaced and chin strap retained. Closer skull fit leaves three melee contacts. |
 | Wraith | 9.8 | 9.8 | 9.8 | 9.7 | 10 | 9.7 | 8.9 | 9.5 | 11 / 12 / 110 | PR #2 retained. Fedora and hat cards hidden, hand cards intact. Zipline hand can reach the hat. |
 | Yamato | 9.6 | 9.6 | 9.6 | 9.6 | 10 | 9.5 | 9.4 | 9.5 | 1 / 7 / 91 | Tighter lining and rearward fall cleared the slash. One slide recovery contact remains. |
@@ -62,15 +62,15 @@ Hair includes nearby ears, equipment or the mounting surface. Orbit rates visibl
 
 | Fit | Brim | Hair | Shape | Orbit | Preserved | View | Motion | Overall | Contacts | Finding |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| Baba · pigeon | 9.6 | 9.6 | 9.7 | 9.6 | 10 | 9.5 | 9.7 | 9.6 | 0 / 0 / 89 | Small fold clears the wings in sampled dives. Lining shows along the lower side. |
+| Baba · pigeon | 9.7 | 9.6 | 9.7 | 9.7 | 10 | 9.5 | 9.7 | 9.7 | 0 / 0 / 89 | Inner fur closes the side opening. The fold clears the wings in sampled dives. |
 | Calico · cat | 9.6 | 9.6 | 9.7 | 9.6 | 10 | 9.5 | 9.8 | 9.6 | 0 / 0 / 46 | Scaled between the ears with a clear moving end through sampled jumps. |
 | Grey Talon · flying owl | 9.5 | 9.6 | 9.6 | 9.5 | 10 | 9.5 | 9.6 | 9.5 | 0 / 0 / 75 | Rigid flight fit leaves the head outline readable. Flight blending is approximate. |
-| Grey Talon · perched owl | 9.5 | 9.6 | 9.6 | 9.6 | 10 | 9.1 | 8.7 | **9.3** | 18 / 18 / 110 | Perched fit clears the guided-arrow study. Forcing this group into other poses gives 18 contacts. |
-| McGinnis · carried turret | 9.5 | 9.6 | 9.5 | 9.6 | 10 | 9 | 8.8 | **9.3** | 11 / 11 / 59 | Separate cap on the carried case. Forced visibility during crouched healing gives 11 crossings. |
+| Grey Talon · perched owl | 9.5 | 9.6 | 9.6 | 9.6 | 10 | 9.1 | 8.9 | **9.4** | 18 / 18 / 110 | Lifted the pom off the cuff. Guided arrow is clear. Gear obscures it at some angles and forced visibility in other clips gives 18 contacts. |
+| McGinnis · carried turret | 9.5 | 9.6 | 9.5 | 9.6 | 10 | 9.1 | 9 | **9.4** | 11 / 11 / 59 | Pom now clears its own cuff. Forcing the case into crouched healing still gives 11 contacts. |
 | McGinnis · deployed turret | 9.6 | 9.7 | 9.6 | 9.6 | 10 | 9.5 | 9.6 | 9.6 | 0 / 0 / 44 | Lens remains open and the cuff follows the flap. Additive recoil is approximate. |
-| Rat King · biting mouse | 9.5 | 9.5 | 9.6 | 9.3 | 10 | 9.3 | 9.7 | **9.4** | 0 / 0 / 22 | Narrower bilateral fit closes the temple gaps. Slight fur contact remains. |
+| Rat King · biting mouse | 9.5 | 9.5 | 9.6 | 9.3 | 10 | 9.6 | 9.7 | 9.5 | 0 / 0 / 22 | Rear pom now sits between the ears and reads more clearly. Fur brushes the cuff. |
 | Rat King · shoulder mouse | 9.4 | 9.4 | 9.6 | 9.2 | 10 | 9.2 | 9.2 | **9.3** | 2 / 2 / 99 | One mouse only. Fur meets the cuff and tunnel squeeze gives two contacts. |
-| Silver · wolf | 9.7 | 9.7 | 9.7 | 9.6 | 10 | 9.7 | 9.8 | 9.7 | 0 / 0 / 32 | Pom moved forward of the raised mane. All 16 neutral contacts cleared without cutting travel. |
+| Silver · wolf | 9.7 | 9.7 | 9.7 | 9.6 | 10 | 9.7 | 9.8 | 9.7 | 0 / 0 / 32 | Pom moved forward of the raised mane. Neutral samples are clear at the original travel setting. |
 | Sinclair · Spectral Assistant | 9.6 | 9.7 | 9.7 | 9.6 | 10 | 9.6 | 9.8 | 9.7 | 0 / 0 / 110 | Drape clears the hairpins and moves on the opposite side. Spectral shading needs the game. |
 | Sinclair · rabbit | 9.6 | 9.7 | 9.7 | 9.6 | 10 | 9.5 | 9.7 | 9.6 | 0 / 0 / 44 | Rigid miniature sits between the ears. Shared model can appear outside Hex. |
 | Viscous · inflated | 9.6 | 9.6 | 9.6 | 9.6 | 10 | 9.5 | 9.7 | 9.6 | 0 / 0 / 101 | Inflated silhouette keeps its own band and has clear motion samples. |
