@@ -41,8 +41,8 @@ def require(ok, why):
         raise ValueError('Wraith headwear: '+why)
 
 
-def export(blocks):
-    """Have Source 2 Viewer decode meshoptimizer data at all three levels."""
+def export(blocks, names=LEVELS):
+    """Have Source 2 Viewer decode meshoptimizer data at the requested levels."""
     temp = list(blocks)
     i, = [j for j,(tag,_) in enumerate(temp) if tag=='DATA']
     data = kvread.loads(temp[i][1])
@@ -55,7 +55,7 @@ def export(blocks):
         dst = src.with_suffix('.glb')
         src.write_bytes(s2.resource(1,temp))
         subprocess.run([os.environ.get('S2V','Source2Viewer-CLI'),'-i',src,'-o',dst,
-                        '--gltf_export_format','glb','--gltf_mesh_list',','.join(LEVELS)],
+                        '--gltf_export_format','glb','--gltf_mesh_list',','.join(names)],
                        check=True,stdout=subprocess.DEVNULL)
         blob = dst.read_bytes()
     size = unpack_from('<I',blob,12)[0]
@@ -76,11 +76,11 @@ def export(blocks):
         require(name not in levels, 'duplicate mesh')
         levels[name] = [(array(p['attributes']['POSITION'])[:,[2,0,1]]/.0254,
                          array(p['indices']).reshape(-1,3)) for p in mesh['primitives']]
-    require(set(levels)==set(LEVELS), 'incomplete detail levels')
+    require(set(levels)==set(names), 'incomplete detail levels')
     return levels
 
 
-def hat_surfaces(xyz, triangles):
+def islands(xyz, triangles):
     """Select whole clothing islands, never clip triangles at a height plane."""
     # Weld coincident positions for connectivity only, including UV seams.
     _, weld = np.unique(np.round(xyz,4),axis=0,return_inverse=True)
@@ -93,8 +93,12 @@ def hat_surfaces(xyz, triangles):
         parent = parent[parent]
         if np.array_equal(prev,parent):
             break
-    labels = parent[ids[:,0]]
-    low = np.full(len(parent),np.inf)
+    return parent[ids[:,0]]
+
+
+def hat_surfaces(xyz, triangles):
+    labels = islands(xyz, triangles)
+    low = np.full(len(xyz),np.inf)
     np.minimum.at(low,labels,xyz[triangles,2].min(axis=1))
     # The hat's lowest point is 86.86. The next island starts below 80.
     return low[labels] > 86.5

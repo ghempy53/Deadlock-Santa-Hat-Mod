@@ -21,7 +21,7 @@ PRIVATE = ROOT/'private'
 ROSTER = 'scripts/heroes.vdata_c'
 MODLOCK = os.getenv('MODLOCK','modlock')
 ENV = dict(os.environ,MODLOCK_NO_UPDATE_CHECK='1')
-VERSION = 'deadlock-santa-hats-r6-final.vpk'
+VERSION = 'deadlock-santa-hats-r7.vpk'
 
 
 def check(condition, message):
@@ -143,6 +143,11 @@ def verify_original(original, new, before, cfg):
 def attach(data, hero, path, fit, geometry):
     import motion
     check(fit['path']==path and fit['sha256']==digest(data), f'{hero} source changed. Review its fit.')
+    import headwear
+    if path==headwear.REM:
+        data=headwear.replace_seasonal_cap(data)
+    if path in headwear.RULES:
+        data=headwear.prepare(data,path)
     if hero=='hero_wraith':
         import wraith
         check(path==wraith.PATH, 'Wrong model for fedora replacement')

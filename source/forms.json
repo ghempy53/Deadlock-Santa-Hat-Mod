@@ -19,7 +19,9 @@
       132.0,
       2.65
     ],
-    "fall": -145.0,
+    "fall": -77.0,
+    "reach": 1.2,
+    "lift": 3.7,
     "travel": 2.7
   },
   "form_orion": {
@@ -66,7 +68,12 @@
       -1
     ],
     "fall": -106,
-    "travel": 0.76
+    "travel": 0.76,
+    "lining": [
+      0.16,
+      0.15,
+      0.18
+    ]
   },
   "form_nano": {
     "path": "models/abilities/nano_catform_model.vmdl_c",
