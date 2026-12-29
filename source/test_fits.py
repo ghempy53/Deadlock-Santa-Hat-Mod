@@ -62,8 +62,9 @@ class FitTests(unittest.TestCase):
         for hero in ('ghost','unicorn','bookworm','priest','hornet'):
             key = 'hero_'+hero
             self.assertLess(self.old[key]['fall']*self.current[key]['fall'],0)
-        for hero in ('werewolf','tengu'):
-            self.assertGreater(abs(self.current['hero_'+hero]['fall']),140)
+        # Ivy's wings fan inward during a slide. The pom now clears the near wing.
+        self.assertAlmostEqual(self.current['hero_tengu']['fall'], -90, delta=5)
+        self.assertGreater(abs(self.current['hero_werewolf']['fall']),140)
         # Keep the pom behind Rat King's head and out of the shoulder fur.
         f=self.current['hero_ratking']
         vs,ts=hat.mesh(f['profile'])
@@ -109,10 +110,22 @@ class FitTests(unittest.TestCase):
 
     def test_form_rigs(self):
         self.assertEqual(set(self.forms),set(build.FORMS))
-        self.assertEqual(self.forms['form_silver']['fall'],self.current['hero_werewolf']['fall'])
         self.assertEqual(self.forms['form_nano']['bone'],'cat_head')
         self.assertEqual(self.forms['form_orion']['bone'],self.current['hero_orion']['owl']['bone'])
         self.assertEqual([k for k,f in self.forms.items() if f.get('rigid')],['form_orion'])
+
+    def test_wolf_pom_clears_raised_mane(self):
+        # In hero select the mane rises behind the head. Keep the pom on
+        # Silver's original side, ahead of the mane and above the ear.
+        wolf = self.forms['form_silver']
+        vertices, faces = hat.mesh(wolf['profile'])
+        fitted = drape.apply(vertices, faces, wolf)
+        _, tip = placement.anchor_points(fitted, faces, wolf)
+        x, y, z = np.subtract(tip, wolf['center'])
+        self.assertGreater(x, 3.4)
+        self.assertLess(y, -16.)
+        self.assertGreater(z, 7.)
+        self.assertEqual(wolf['travel'], 2.7)
 
     def test_all_falls(self):
         self.assertEqual(set(self.old), set(self.current))
@@ -138,6 +151,28 @@ class FitTests(unittest.TestCase):
                     self.assertGreater((n[:,None,:]*faces[:,:,3:6]).sum(axis=2).min(),0)
                     count += 1
         self.assertEqual(count,53)
+
+    def test_fur_lining_stays_closed(self):
+        # Fur has two UV seams. Warping the inner rows must preserve the
+        # matching positions and shared normals around both loops.
+        for name, fit in {**self.current, **self.forms}.items():
+            if 'lining' not in fit and name not in ('hero_mirage', 'hero_haze'):
+                continue
+            with self.subTest(hero=name):
+                crown, cuff, pom = hat._parts(fit['profile'])
+                vertices, faces = hat.mesh(fit['profile'])
+                result = drape.apply(vertices, faces, fit)
+                band = np.array(result[len(crown.points):-len(pom.points)])
+                rows = band[:, :6].reshape(-1, cuff.n+1, 6)
+                np.testing.assert_array_equal(rows[0], rows[-1])
+                np.testing.assert_array_equal(rows[:, 0], rows[:, -1])
+                if 'lining' in fit:
+                    original = drape.apply(vertices, faces, dict(fit, lining=None))
+                    outer = np.array(original[len(crown.points):-len(pom.points)])
+                    mask = (band[:, 7] >= .2) & (band[:, 7] <= .6)
+                    np.testing.assert_array_equal(band[mask, :3], outer[mask, :3])
+                if name == 'hero_familiar':
+                    self.assertLess(band[:, 2].min(), 49.3)
 
     def test_refitted_cuffs(self):
         def band(key):

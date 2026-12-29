@@ -107,59 +107,8 @@ def _seven(x,y,z,center):
     return a+.984808*u+.173648*w, b+v, c-.173648*u+.984808*w
 
 
-def sinclair(v,center,velvet):
-    # Follow the top hat's four-degree tilt. Lengthen the lower velvet rings
-    # to cover the crown, leaving the upper hook and pom unchanged.
-    t=hat._smooth((v[7]-.12)/.24) if velvet else 0.
-    if t>=1:
-        return tuple(v[:3])
-    a,b,h=center
-    p=math.radians(-4.)
-    c,s=math.cos(p),math.sin(p)
-    x,y,z=v[0]-a,v[1]-b,v[2]-h
-    x,z=c*x-s*z,s*x+c*z
-    z-=4.67*(1-t)
-    if velvet:
-        scale=.85+.15*hat._smooth((z+.9)/2.1)
-        x*=scale
-        y*=scale
-        rad=math.hypot(x/6.11,y/5.28)
-        if rad>.3:
-            minimum=.86+.2*hat._smooth((z+2.25)/4.56)
-            ripple=.016*math.cos((v[6]%1.)*math.tau*7.+v[7]*10.)
-            q=1+(max(0.,minimum/rad-1)+ripple)*(1-hat._smooth((v[7]-.288)/.11))
-            x*=q
-            y*=q
-        # Wrap the rigid top hat with diagonal gathers at the crown.
-        theta=math.atan2(y,x)
-        rr=.5+.5*math.cos(2.25*z+.67*math.sin(theta)+.78*math.cos(2*theta))
-        scale=1.+(.02+.069*rr)*math.exp(-((z-.55)/3.45)**2)
-        x*=scale
-        y*=scale
-        z-=.56*hat._smooth((z-3.15)/4.)*hat._smooth((.68-v[7])/.28)
-    else:
-        x*=.892
-        y*=.842
-        z+=.78*hat._smooth((abs(y)-3.7)/1.85)
-    return a+c*x+s*z,b+y,h-s*x+c*z
-
-
-def holliday(x,y,z,center):
-    # Curve the cuff to clear both rolled edges of the cowboy brim.
-    a,b,c=center
-    q,v,w=x-a,y-b,z-c
-    root=hat._smooth((7.-w+.16*q)/3.9)
-    front=hat._smooth((q-1.)/5.)
-    side=hat._smooth((abs(v)-2.2)/3.8)
-    back=hat._smooth((-q-1.)/5.2)
-    higher_edge=hat._smooth((-v-1.)/3.)*hat._smooth((q-1.)/3.)
-    x+=root*(.43*front-.29*back)
-    z+=root*(1.03*side-1.06*front-1.02*back+.82*higher_edge)
-    return x,y,z
-
-
 def doorman(x,y,z,center):
-    # Clear the front insignia and let the side buttons show.
+    # Follow the hair above the temples and expose the loose front curls.
     a,b,c=center
     q,v,w=x-a,y-b,z-c
     root=hat._smooth((5.-w+.48*q)/3.8)
@@ -214,17 +163,6 @@ def mirage(x,y,z,center):
     return x+a,y+b,z+c
 
 
-def ivy(x, y, z, center):
-    # Wrap the asymmetric beret and let the original visor emerge at the brow.
-    a,b,c = center
-    x,y,z = x-a,y-b,z-c
-    side = hat._smooth((-y-1.35)/5.)*exp(-((x+2.8)/4.)**2)
-    seat = hat._smooth((9.-z)/6.)
-    y -= side*seat*1.5
-    z -= 1.35*seat*hat._smooth((x+1.)/5.)
-    return x+a,y+b,z+c
-
-
 def ratking(x,y,z,center):
     # Keep the upper fold tall enough for the metal crown. Pull the cuff
     # inward at the temples and arch back up around the base of each ear.
@@ -240,16 +178,6 @@ def ratking(x,y,z,center):
     brow=hat._smooth((x+3.)/4.)*edge*(1.+.85*hat._smooth((abs(y)-3.)/5.))
     z=z*(1.-.22*seat)-1.05*seat+3.35*shell+2.6*arch-3.65*droop-.78*brow
     return a+x,b+y,c+z
-
-
-def rem(x, y, z, center):
-    # Leave room for the original pom on one side and hug the other temple.
-    a,b,c = center
-    x,y,z = x-a,y-b,z-c
-    side = hat._smooth((-y+2.)/8.)
-    y *= 1.-.30*side
-    x *= 1.-.08*side
-    return x+a,y+b,z+c
 
 
 def _violet(x,y,z,center):
@@ -280,12 +208,8 @@ _CUTS = {
     'models/heroes_staging/mirage_v2/mirage.vmdl_c': mirage,
     'models/heroes_wip/artist/artist.vmdl_c': _violet,
     'models/heroes_wip/nurse/nurse.vmdl_c': _harrow,
-    'models/heroes_wip/ivy/ivy.vmdl_c': ivy,
     'models/heroes_wip/ratking/ratking.vmdl_c': ratking,
-    'models/heroes_wip/familiar/familiar_wip.vmdl_c': rem,
     'models/heroes_staging/nano/nano_v2/nano.vmdl_c': calico,
-    'models/heroes_staging/magician_v2/magician.vmdl_c': sinclair,
-    'models/heroes_staging/astro/astro.vmdl_c': holliday,
     'models/heroes_wip/doorman_v2/doorman.vmdl_c': doorman,
     'models/heroes_wip/geist/geist.vmdl_c': geist,
     'models/heroes_wip/mcginnis/mcginnis.vmdl_c': mcginnis,
@@ -303,7 +227,8 @@ def shape(fitted, triangles, fit):
     adjustments = fit.get('relief', ())
     reach = fit.get('reach', 0.)
     lift = fit.get('lift', 0.)
-    if not (cut or adjustments or reach or lift):
+    lining = fit.get('lining')
+    if not (cut or adjustments or reach or lift or lining):
         return fitted
     end = max(i for face in triangles if face[3] == hat.VELVET for i in face[:3])
     bobble = next(i+1 for i in range(end+1,len(fitted)-1)
@@ -319,7 +244,7 @@ def shape(fitted, triangles, fit):
             continue
         point = v[:3]
         if cut is not None:
-            point = sinclair(v,fit['center'],i<=end) if cut is sinclair else cut(*point,fit['center'])
+            point = cut(*point,fit['center'])
         x,y,z = point
         # Each entry gives a center, a spread and a displacement in model units.
         # This eases the fabric over individual locks, pins or raised seams.
@@ -327,6 +252,32 @@ def shape(fitted, triangles, fit):
             r = ((x-cx-a)/rx)**2+((y-cy-b)/ry)**2+((z-cz-c)/rz)**2
             w = exp(-r)
             x,y,z = x+dx*w, y+dy*w, z+dz*w
+        if lining and i>end:
+            # Tuck only the inner rows of fur under the brim. The front edge
+            # can descend further over a sloping brow than over the nape.
+            inside = (.5 + .5*math.cos(math.tau*(v[7]%1.+.1)))**3
+            # Preserve the outside surface through the top of the roll.
+            if .2 <= v[7] <= .6:
+                inside = 0.
+            front = hat._smooth((x-cx+1.)/5.)
+            depth,width,drop = lining
+            x -= (x-cx)*depth*inside
+            y -= (y-cy)*width*inside
+            z -= drop*inside*(.25+.75*front)
+        if cut is haze and i>end:
+            # Roll the inner fur back over the lining, following the smoke
+            # opening. Keep the outer arch and escaping strands untouched.
+            inside = .5 + .5*math.cos(math.tau*(v[7]%1.+.1))
+            z -= 1.35*inside**3*hat._smooth((cx-x-4.)/4.)
+        if cut is mirage and i>end:
+            # Thicken the inner roll beneath the knot without pushing the
+            # outer edge through the swept hair. UV rows 0 and 15 coincide.
+            inner = .5 + .5*math.cos(math.tau*(v[7]%1.+.1))
+            back = hat._smooth((cx-x+1.)/6.)
+            seat = inner**3*(.08+.15*back)
+            x -= (x-cx)*seat
+            y -= (y-cy)*seat*.75
+            z -= seat*1.7
         if i<=end and (lift or reach):
             w = hat._smooth((v[7]-.37)/.5)
             x,y,z = (a+w*b for a,b in zip((x,y,z),offset))

@@ -1,49 +1,64 @@
-# v6 fit update verification
+# Santa Hats R7 verification
 
-| Item | Value |
+| Item | Result |
 | --- | --- |
-| Package | `deadlock-santa-hats-r6-final.vpk` |
-| SHA-256 | `fc8ee5046f595bf85f845bd5887716aff4b738857bcaa2b57a27d8573a8e49ad` |
-| Size | 272,273,091 bytes |
-| Resources | 52 patched models, one original hat material and four hat textures |
+| Package | [deadlock-santa-hats-r7.vpk](../deadlock-santa-hats-r7.vpk) |
+| SHA-256 | `0ed289fb86a39b3dca384eb58a34af85709e91c6fa0b788107a0053b4d28f933` |
+| Size | 278,108,288 bytes |
+| Baseline | Merged PR #2 at `a3eb4c4` |
+| Coverage | 44 hero models, four other forms and four utility models |
 | Attachments | 57 full-detail hats and 35 chess miniatures |
-| Inputs | 44 hero models, four alternate models and four utility models from the reviewed Windows exports |
-| Status | Offline checks complete. Windows gameplay and live shading unverified. |
+| Status | Offline candidate for Windows testing. [Fit scores and remaining issues](quality.md) |
 
-## What changed
+## Visible changes
 
-Compared with v6 at `67f4502`, 54 of 57 resources are byte-identical. The package filename and all override paths are unchanged. Keep the earlier file outside the loaded folders for rollback.
+The same 57 paths are overridden. Of those, 25 models changed and 32 resources stayed byte-identical. Violet’s model, her motion and all five shared appearance files match the merged package. Graves, Wraith, Rat King, Seven, Apollo, Baba, Billy, Viscous and Victor also retain their original hero model bytes from that build.
 
-| Hero | Fit and preservation checks |
+The main changes are headwear replacement, fuller fur along the inside of the brim, shaping around Calico’s bun, deeper rear coverage for Mirage, and clearance for the moving end on Silver’s wolf, Danny, Mo and Rem. The knight caps on B1, G1, B8, G8 and the held piece now cover the ears without an exposed crossing.
+
+### Headwear exceptions
+
+Alternate index streams collapse only reviewed triangles. The original blocks remain intact. Input digests, selections and final streams are checked across detail levels. The [developer guide](development.md) describes how to audit a replacement.
+
+| Wearer | Replaced surfaces and boundaries |
 | --- | --- |
-| Graves | The cuff dips at the temples and follows the fringe, then rises over both buns. Both head presets cleared the swing test. |
-| Wraith | The Santa hat replaces the fedora, feather and hat cards at all three detail levels. Six alternate index buffers hide only those surfaces. Her eyes, hair, clothing and hand cards retain the original triangles. |
-| Rat King | The front cuff sits about seven model units lower and curves around the ears. The side fold keeps the pom clear of his shoulder. His crown remains under the hat. The shoulder mouse’s hat data and bindings are unchanged. |
+| Wraith | PR #2 fedora, feather and hat cards. Coat and hand cards remain intact. |
+| Holliday | Cowboy hat and brim. Both earrings and hair remain. |
+| The Doorman | Uniform cap with its own strap and buttons. Curls and both heads remain. |
+| Drifter | Cap, visor and cap fasteners above the mantle. |
+| Mo | Dedicated flat cap on the joint model. Krill retains his separate fit. |
+| Ivy | Beret. Ears, horns and wings remain. |
+| Infernus | Original hat draw. The alternate flame hair remains visible. |
+| Rem | Seasonal hat and both nightcap variants, including sleeping and menu groups. |
+| Sinclair | Disconnected top hat only. Four levels retain the porcelain head, including vertices above the hat threshold. Its face needs the game material to display correctly. |
+| Warden | Helmet shell. The chin strap remains. |
 
-## Utility coverage
+These account for 31 general streams, 13 on Rem and six on Wraith. Seven has no headwear exception. His socket meets the fur and all original draws remain active. Integrated shapes on locked fits, such as Violet’s covered beret and Rat King’s concealed crown, remain underneath.
 
-The equipped ability slots and their model references are checked by [helpers.py](../source/helpers.py). No game tables, particle effects, hero textures or UI files ship in the package.
+## Other attachments
 
-| Ability | Attachment and scope |
-| --- | --- |
-| McGinnis sentry | The deployed hat follows `camera_flap`, above the lens. The cuff clears the folding hinge. Placement and destruction use the original state materials. The carried case has a separate hat. |
-| Rat King Nibble | The attached biting mouse has a hat on `nibbler_head_0`. The emitter creates one per effect. Simultaneous targets can each have one. Rat Armor references the same effect. The swarm, generic minions and neutral rat models are unchanged. A single shoulder mouse also wears a hat. |
-| Sinclair Hex | The small rigid hat follows `Head` between the ears. The same model is referenced by Solomon’s transformation and the hideout rabbit, so they may inherit the hat. |
-| Sinclair Spectral Assistant | The hat follows the assistant’s own `head` joint. The cuff curves around the hairpins and the pom swings on the opposite side. |
+- Both owls, inflated Viscous, the cat, pigeon and wolf have individual placements. The deployed turret follows the camera flap above the lens. The carried case has a separate cap.
+- Rat King has one shoulder mouse and one hat per biting mouse effect. Swarm, generic minions and neutral rats are unchanged.
+- Sinclair’s rabbit follows the head between the ears. Other appearances of the same rabbit model can inherit the hat. The Spectral Assistant has an independent moving fold.
+- The flying owl, rabbit and 35 chess miniatures follow rigid joints. All 32 board caps and three held caps match their piece’s original joint and weight. No active hat pair crossed above the board at 212 sampled key times across three games. Captured pieces can coincide below the board.
 
-The rest of the roster includes Silver’s wolf, Calico’s cat, both of Grey Talon’s owls, the pigeon transformation and inflated Viscous. The flying owl and chess miniatures use rigid bindings.
+## Package and preservation
 
-## Offline evidence
+- Two fresh builds matched byte for byte. Each used two Modlock pack passes. Source 2 Viewer verified the entry CRCs, read 57 resources and exported all 52 models from the resulting VPK.
+- The only non-model resources are the existing hat material and four hat textures. No character texture, game table, particle, script or UI file is supplied. None of the paths overlapped 34 other local packages checked. A skin that overrides the same model can still conflict.
+- Original-model comparison retained 2,128 vertex blocks, 1,253 index blocks, 955 mesh metadata blocks, 28 morph blocks and 117 original material slots. Original animation, sequence and animation group blocks survived on all 52 models. Separate rotation, weight, attachment and visibility checks covered 955 meshes and 1,888 draws.
+- The Python suite passed 59 tests. All 15 Node tests, six synthetic export cases, the smoke test, joint checks, packaged mesh checks and cloth verification passed. See the [reproduction instructions](../tools/README.md).
 
-- Two independent builds produced identical bytes. Source 2 Viewer verified the entry CRCs, read all 57 resources and exported all 52 models. Each full-size hat matched the intended positions, joint weights, material links and atlas. The local shader was unavailable for live rendering.
-- The original-model comparison retained 2,128 vertex blocks, 1,253 index blocks, 955 mesh metadata blocks, 28 morph blocks, 117 original material entries and all original animation blocks. No paths overlapped the 32 unrelated local VPKs checked.
-- The Python suite passed 48 tests, the Node suite passed 15, and the smoke check and all six synthetic ZIP fixtures passed.
-- The offline swing test sampled 7,040 poses on 55 moving hats and 1,664 more on 13 alternate head presets. All 384 samples for the three moving utility hats cleared their models. No crown crossed itself. The rabbit follows its head without a cloth solver.
-- Each revised hat cleared all 128 sampled swings. Additional offline studies checked Graves’s hair over 752 frames, Wraith in 68 poses and Rat King’s pom clearance in 438 poses. Rat King’s closest estimated approach to his body was 0.30 model units during an out-of-combat run.
-- Earlier v6 animation studies covered 331 turret frames and 411 combined rabbit and assistant frames. The firing study approximated additive recoil. Game timing, particle visibility and material effects still require Windows testing.
+## Private visual and motion review
 
-## Limits to check in game
+The gallery contains 92 attachment views and 16 alternate groups. Each has 24 directions at eye level, 32° above and 28° below, giving 7,776 views per build. Matched comparisons, close-ups, rear perspective, sampled poses and 374 detail-level comparisons supplement the turnarounds. Character geometry is shaded gray in the studio. The camera is a perspective estimate. Game shaders, surface properties and some external morph textures were unavailable. Paige’s additional face group exported no separate mesh.
 
-Apollo, Baba, Billy and Viscous retain their approved movement. At large deflections, their poms can touch the head or clothing. Rem’s sleeve touches his cuff on hero select. A little original trim can show from below. Billy’s horns remain visible by design. Paige’s extra face preset had no separate exported mesh to inspect.
+The [fixed-pose sweep](../tools/motion/README.md) covered 7,040 moving samples plus 2,048 alternate-head samples. No crown crossed itself. At wide deflections the pom touched the body on Apollo (6/128), Baba (13), Billy (9) and Viscous (16). These approved swings remain intact. The 14-view exposure probe also sees Billy’s horns, Viscous’s outline, cuff contact with some hardware and fur, and optional flame hair at the brim.
 
-Start with the [Rat King movement check](../README.md#install-on-windows). Loading an older package at the same time or another skin for these models can obscure the result. Verify with only the intended Santa Hats version active.
+Separately, offline animation sampling covered 434 distinct model clips, 479 attachment and clip pairs and 4,871 sampled times. The moving fits also used 12 forced swing directions per time. Neutral crossing counts fell from 250 to 147 across all samples. Including the extremes they fell from 687 to 515. Of 57 fits, 22 showed a neutral contact and 33 showed one including extremes. A further 88 samples covered alternate masks. Dense checks found no tether contact on Danny and two light skating contacts on Kelvin despite his clear sparse sample.
+
+A collision can occur inside the rim or on a helper the game hides. Perched owl and carried turret tests sometimes force these meshes on. Additive recoil and flight blending are approximations. Live camera visibility, hero-select states, cloth timing, recovery, transparency and shading remain unverified. The first [Windows check](../README.md#install-on-windows) focuses on Sinclair.
+
+## Rollback
+
+Keep the merged v6 package outside loaded folders. Its size is 272,273,091 bytes and SHA-256 is `fc8ee5046f595bf85f845bd5887716aff4b738857bcaa2b57a27d8573a8e49ad`. Close Deadlock and swap the packages to roll back. Load only one Santa Hats version.

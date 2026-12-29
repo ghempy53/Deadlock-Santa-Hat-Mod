@@ -85,7 +85,9 @@ def geometry(file):
             if name.startswith('santahats_cap'):
                 hats[name]=xyz
             elif not name.startswith('santahats_'):
-                frames.append(xyz[get(p['indices']).reshape(-1,3)])
+                # Exclude collapsed headwear triangles from the distance bound.
+                ix=get(p['indices']).reshape(-1,3)
+                frames.append(xyz[ix[(ix[:,0]!=ix[:,1]) & (ix[:,1]!=ix[:,2]) & (ix[:,0]!=ix[:,2])]])
         if frames:triangles[name]=np.concatenate(frames)
     return triangles,hats
 
@@ -299,7 +301,9 @@ def variants(key,meta,ctrl,menu):
         'hero_chessmaster':['heropicker_head'],
         'hero_doorman':['head_ui_confident'],
         'hero_drifter':['head_title'],
-        'hero_familiar':['head_ui'],
+        'hero_familiar':['head_ui','sleeping'],
+        'hero_inferno':['flame_hair_on'],
+        'hero_nano':['shadow_form'],
         'hero_fencer':['smug','smug_reduced','cocky'],
         'hero_necro':['grim'],
         'hero_nurse':['facedef'],

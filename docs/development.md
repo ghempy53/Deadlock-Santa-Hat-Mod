@@ -20,11 +20,14 @@ The [player guide](../README.md) covers installation. The [build guide](../tools
 
 Start from an unmodified Windows export. A source hash mismatch stops the build. Check the active model, mesh group, head joint and bind transform against the new game files before reviewing any new hash. The older fit tables used by the builder preserve approved silhouettes and identify cached originals.
 
-The reference is Apollo. A slightly oval cuff, a low crown, a five-degree backward pitch and a four-degree roll put the pom just beyond his temple. His 8.85-unit arm permits roughly 23° of travel. The other hats use the same gravity and damping with movement limited for each silhouette. The [motion study](motion-study.mp4) illustrates the original standalone hat.
+Violet is the locked reference. Her low, tilted oval has radii 7.89, 8.10 and 7.40. Pitch, yaw and roll are −15°, 8° and 12°. The fur follows the temple and the back of the skull while the fringe remains visible. Keep the broad base, soft turn in the upper fold, off-center fullness and a pom readable beyond the rear silhouette. The [velvet and faux fur reference](https://www.santaslittleworkshop.co.uk/collections/christmas-hats/products/velvet-santa-hat-classic-beige-faux-fur) illustrates the contrast between the thick cuff and the softer folded cloth.
+
+Violet’s −118° fall gives a 10.92-unit arm. The 2.20-unit limit corresponds to 11.56° with 0.64 units of estimated clearance in the fixed pose. The cuff follows the head. The loose end uses gravity 360, point damping 0, force and vertex attraction 0.091125 and 0.10988, and goal relaxation 0.85. These are solver settings. Live bounce and recovery depend on the game. Apollo is the secondary reference for longer swings with an 8.85-unit arm and about 23° of travel. The [motion study](motion-study.mp4) shows the original standalone hat.
 
 - `center` and `radii` are expressed in model units. The three angles are pitch, yaw and roll in degrees.
 - `fall` is the direction of the loose end, measured from model forward toward the left. At 180° the pom faces the rear.
 - `reach` and `lift` move the free end horizontally and vertically. The cuff stays fixed. Each `relief` entry contains a center relative to the fit, a spread along each axis and a local offset.
+- `lining` pulls the inner fur rows inward along both horizontal axes and under the brow. Maintain a continuous surface and matching normals at both UV seams.
 - `travel` caps the pom’s displacement. The solver also caps it at 40% of the arm length. A rigid attachment follows its original joint.
 
 Compare the front, both profiles and the rear. Check placement during animation and hero select. Make room in the hat for hair, gear and ears. Preserve all original draws, morphs, skin weights and material assignments at every detail level. Verify the exported package again after each change.
@@ -33,7 +36,9 @@ Compare the front, both profiles and the rear. Check placement during animation 
 
 The fedora shares a draw with the coat. [wraith.py](../source/wraith.py) uses Source 2 Viewer CLI to decode the reviewed body at three levels of detail. It enables those levels only in a temporary export. It appends two alternate index buffers per level, one for the hat cards and one for the clothing. Only the fedora, feather and hat cards collapse to zero-area triangles. The original index blocks stay intact. The hand cards have their own mesh.
 
-A different model hash, unexpected draw layout or changed clothing indices stops the build. Check the face, hair, coat and hand cards in the exported model before accepting a new source. [verify_original.py](../tools/verify_original.py) independently checks the exact triangle selections, all original buffers and the six changed bindings. All other heroes keep their original bindings.
+A different model hash, unexpected draw layout or changed clothing indices stops the build. Check the face, hair, coat and hand cards in the exported model before accepting a new source. [verify_original.py](../tools/verify_original.py) independently checks the exact triangle selections, all original buffers and the six changed bindings. [headwear.py](../source/headwear.py) and [millinery.py](../source/millinery.py) apply the same principle to the masks listed in the [validation notes](validation.md). Dedicated hat draws can be hidden in full. Shared draws use connected components with a reviewed selection per detail level. Rem has separate seasonal and sleeping groups. The builder pins the input and output digests, and the verifier checks the exact changed triangle sets against the original draws. Changing a pinned hash requires a new inspection.
+
+For Sinclair, retain the entire connected porcelain head even where it reaches into the top hat’s height range. For Seven, preserve the original socket, head and electrical deck. Never remove material slots or filter an entire body mesh to solve an overlap. The packaged Violet model and all five shared appearance resources have independent byte locks.
 
 ## Release workflow
 

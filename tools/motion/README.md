@@ -3,7 +3,7 @@
 Run from the Santa Hats project root. Use the same Python environment as the builder and a C++17 compiler. The Mac launcher uses Xcode’s SDK and builds the triangle tester in a temporary directory. The only other inputs are the packaged VPK and a full model export from that same VPK.
 
 ```sh
-VPK=deadlock-santa-hats-r6-final.vpk
+VPK=deadlock-santa-hats-r7.vpk
 mkdir -p private
 MODELS=$(mktemp -d "$PWD/private/motion.XXXXXXXX")
 "$S2V" -i "$VPK" -o "$MODELS" -e vmdl_c --gltf_export_format glb --threads 4
@@ -13,7 +13,7 @@ sh tools/motion/run.sh "$VPK" "$MODELS" source/fits.json --count 32 --steps 0 .2
 
 Set `PYTHON` to select another interpreter. Add `--select hero_fencer hero_familiar` to focus on particular heroes. Before rebuilding, `--proposal` overlays generated fits on the previous package’s bodies. Omit this option for package verification. Use a fresh export folder for each VPK.
 
-The first pass includes the active body and available head variants, visible equipment, and individual helper groups. The second pass switches eligible alternate head and hero-select groups independently and checks hat visibility. A named group with no separate geometry is reported and skipped. Only the 57 full-detail hats are covered. Check the 35 chess miniatures separately with `tools/verify_export.py`.
+The first pass includes the active body and available head variants, visible equipment, and individual helper groups. The second pass switches eligible alternate head and hero-select groups independently and checks hat visibility. A named group with no separate geometry is reported and skipped. The two passes cover 57 full-detail hats and 16 alternate masks, including sleeping Rem, flame hair and shadow form. The swing bound ignores collapsed headwear triangles. Verify the 35 chess miniatures separately with `tools/verify_export.py` for topology and `python3 -B tools/verify_chess.py "$MODELS"` for seating and visible crossings above the hem.
 
 ## Reading the results
 
