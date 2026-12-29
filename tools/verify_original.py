@@ -14,11 +14,49 @@ import kvread
 import model
 import s2
 import skin
+import wraith
 
 check = build.check
 HAT_PATHS = {model.MATERIAL+'_c'} | {
     'materials/santahats/cap_'+name+'.vtex_c' for name in ('color','normal','black','white')
 }
+
+
+# Reviewed selections on the three stock clothing draws. Verify the actual
+# rendered triangles without reusing the builder's connected-component filter.
+FEDORA_MASKS = {
+    'wraith_model': 'b6008ff81f8596187fe0bfc0bea690ed44b22559f7944f109e3f8c35c5a06e96',
+    'wraith_model_lod1': '0894a5cd4ddcea2e2558dfecbd4ee668615633801d6650c66268a555b10d52d0',
+    'wraith_model_lod2': '2e5ab757e7b159a96e01693a43a6a1b2a2a827d3ba6879e2010ed5d93a5e2b1d',
+}
+
+
+def check_fedora(src,dst,expected):
+    import numpy as np
+    before=wraith.export(src)
+    after=wraith.export(dst)
+    offset=len(src)
+    for mesh in expected['embedded_meshes']:
+        name=mesh['m_Name']
+        if name not in FEDORA_MASKS:
+            continue
+        check(len(before[name])==len(after[name])==4,'Missing Wraith draw')
+        for j,((p,t),(v,u)) in enumerate(zip(before[name],after[name])):
+            check(np.array_equal(p,v) and t.shape==u.shape,'Wraith vertices or draw size changed')
+            if j<2:
+                check(np.array_equal(t,u),'Wraith head or body changed')
+                continue
+            hidden=np.any(t!=u,axis=1)
+            check(np.all(u[hidden]==0),'Unexpected replacement triangles')
+            if j==2:
+                check(hidden.all() and p[:,2].min()>92.,'Unexpected hat cards')
+            else:
+                check(build.digest(hidden.tobytes())==FEDORA_MASKS[name],
+                      'Wraith clothing outside the reviewed fedora changed')
+            mesh['m_indexBuffers'][j].update(m_nBlockIndex=offset,m_bMeshoptCompressed=False)
+            check(dst[offset][1]==u.astype('<u2').tobytes(),'Alternate index stream mismatch')
+            offset+=1
+    check(offset==len(src)+6,'Missing Wraith detail levels')
 
 
 def compare(old,new,fit):
@@ -29,8 +67,9 @@ def compare(old,new,fit):
     if chess:
         names+=['santahats_board','santahats_held_n','santahats_held_b','santahats_held_q']
     count=len(names)
-    check(len(dst)==len(src)+count*3,'Unexpected resource block count')
-    check([k for k,v in dst[len(src):]]==['MVTX','MIDX','MDAT']*count,'Unexpected new draw blocks')
+    indices=6 if fit['path']==wraith.PATH else 0
+    check(len(dst)==len(src)+indices+count*3,'Unexpected resource block count')
+    check([k for k,v in dst[len(src):]]==['MIDX']*indices+['MVTX','MIDX','MDAT']*count,'Unexpected new draw blocks')
     tally=Counter()
     for i,(tag,b) in enumerate(src):
         code,raw=dst[i]
@@ -44,7 +83,11 @@ def compare(old,new,fit):
     control=kvread.loads(after['CTRL'])
     extras=control['embedded_meshes'][-count:]
     del control['embedded_meshes'][-count:]
-    check(control==kvread.loads(before['CTRL']),'Stock mesh bindings changed')
+    expected=kvread.loads(before['CTRL'])
+    if indices:
+        check_fedora(src,dst,expected)
+        tally['fedora_streams']=indices
+    check(control==expected,'Stock mesh bindings changed')
     check([s['m_Name'] for s in extras]==names,'Extra mesh name')
     original=kvread.loads(before['DATA'])
     packed=kvread.loads(after['DATA'])

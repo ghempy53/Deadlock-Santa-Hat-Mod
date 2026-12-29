@@ -143,6 +143,10 @@ def verify_original(original, new, before, cfg):
 def attach(data, hero, path, fit, geometry):
     import motion
     check(fit['path']==path and fit['sha256']==digest(data), f'{hero} source changed. Review its fit.')
+    if hero=='hero_wraith':
+        import wraith
+        check(path==wraith.PATH, 'Wrong model for fedora replacement')
+        data=wraith.prepare(data)
     changed=skin.patch(data,fit,geometry,hero)
     original=list(s2.blocks(data))
     new=list(s2.blocks(changed))
