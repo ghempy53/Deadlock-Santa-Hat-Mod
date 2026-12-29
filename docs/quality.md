@@ -1,4 +1,4 @@
-# Santa Hats R11 · Fit review
+# Santa Hats R12 · Fit review
 
 **92 of 92 attachments reached 9.5 in offline review.** The 16 additional mesh presets share their parent fit and are excluded from this count. [Verification and limits](validation.md) give the evidence behind the ratings.
 
@@ -15,9 +15,9 @@ The **Contacts** column gives the number of sampled times with neutral contact, 
 | Abrams | 9.7 | 9.5 | 9.6 | 9.6 | 10 | 9.5 | 9.7 | 9.6 | 0 / 0 / 88 | More lift clears the collar even at the sampled swing limits. The inner roll covers the nape. |
 | Apollo | 9.6 | 9.6 | 9.9 | 9.4 | 10 | 9.9 | 9.1 | 9.6 | 0 / 57 / 57 | Approved longer swing remains visible. Six of 128 fixed-head tests touch the body at high travel. |
 | Baba | 9.6 | 9.6 | 9.6 | 9.6 | 10 | 9.7 | 9.4 | 9.5 | 0 / 3 / 67 | Lined the brow and raised the fold above the collar. All 121 idle keys clear at neutral. Three forced contacts remain in the broader sample. |
-| Bebop | 9.6 | 9.7 | 9.5 | 9.6 | 10 | 9.6 | 9.5 | 9.5 | 0 / 0 / 110 | The stud clears at the end of the cast. The shoulder still crosses the seated velvet at 0.367 s. The loose fold clears the optional gun. |
+| Bebop | 9.6 | 9.7 | 9.5 | 9.6 | 10 | 9.6 | 9.5 | 9.5 | 0 / 0 / 110 | Shoulder overlap falls throughout the cast. The stud still crosses the seated velvet briefly between keys 11 and 12. The moving fold clears the optional gun. |
 | Billy | 9.6 | 9.6 | 9.7 | 9.4 | 10 | 9.7 | 9.7 | 9.6 | 0 / 0 / 45 | Lined the ear gap and moved the pom behind the horn. Horns remain visible through the crown. All 128 swing samples clear at full travel. |
-| Calico | 9.7 | 9.7 | 9.6 | 9.6 | 10 | 9.6 | 9.5 | 9.5 | 0 / 0 / 110 | The cuff follows the hair more closely in both presets. The bun stays covered. The cat’s ear still pokes through at takeoff. |
+| Calico | 9.7 | 9.7 | 9.6 | 9.6 | 10 | 9.6 | 9.5 | 9.5 | 0 / 0 / 110 | Both presets cover the bun. The closer roll reduces contact with the cat during the jump. Its ears still break through the fixed velvet at takeoff. |
 | Celeste | 9.7 | 9.6 | 9.7 | 9.6 | 10 | 9.5 | 9.3 | 9.5 | 0 / 11 / 65 | Taller arch over the horn and ribbon. Neutral zipline keys clear. Extreme swings can still touch the raised arm. |
 | Deadman Danny | 9.6 | 9.6 | 9.5 | 9.6 | 10 | 9.3 | 9.5 | 9.5 | 0 / 5 / 51 | Shaped the fold around the collar. Tether poses stay clear at neutral swing. At oblique rear angles a shoulder spike can hide the pom. |
 | Drifter | 9.6 | 9.6 | 9.5 | 9.6 | 10 | 9.5 | 9.3 | 9.5 | 0 / 13 / 60 | Rearward fold clears all 69 neutral zipline keys in the detailed replay. Extreme swings can reach the arm. |

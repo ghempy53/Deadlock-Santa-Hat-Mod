@@ -184,6 +184,7 @@ struct ViewTest {
     const V* directions;
     int count;
     double* sums;
+    const unsigned char* selected;
 
     void measure(const Tri& cloth, const AABB& box, int id) const {
         const Node& node=body.nodes[id];
@@ -194,6 +195,8 @@ struct ViewTest {
         }
         for(int k=node.first;k<node.last;k++) {
             const int j=body.ids[k];
+            // Limit which chords we count, retaining the entire body as an occluder.
+            if(selected && !selected[j]) continue;
             V origin,d;
             if(!body.boxes[j].overlap(box) || !chord(cloth,body.tris[j],origin,d)) continue;
             const int steps=max(1,(int)ceil(sqrt(dot(d,d))/.15));
@@ -213,8 +216,8 @@ struct ViewTest {
 };
 
 extern "C" void exposure(const Tree* body,const Tree* hat,const Tri* cloth,int n,
-                         const V* directions,int views,double* sums) {
-    ViewTest test{*body,*hat,directions,views,sums};
+                         const V* directions,int views,double* sums,const unsigned char* selected) {
+    ViewTest test{*body,*hat,directions,views,sums,selected};
     for(int i=0;i<n;i++)
         test.measure(cloth[i],cloth[i].bounds(),(int)body->nodes.size()-1);
 }

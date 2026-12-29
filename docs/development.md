@@ -6,9 +6,9 @@ The [player guide](../README.md) covers installation. The [build guide](../tools
 
 ## Current review
 
-R11 changes nine primary fits from merged R10. Start with [the measured differences and remaining contacts](validation.md). R10 at `46c8671` is the verified rollback. The player merges and installs manually. Recheck the merged main payload before recommending it. The first Windows observation is Graves’s rear hairline.
+R12 changes only Bebop’s and Calico’s primary hats. See [the results for both moves](validation.md#cast-and-jump). R11 at `367a4bd` is the verified rollback. The player merges and installs manually. Verify the merged download before recommending it.
 
-Use the original `cinch` and `side_fold` settings when comparing Bebop and Calico. Their R11 edits shape the seated velvet and cuff in [tailor.py](../source/tailor.py) while preserving the moving geometry. Test both the full view and the rear view. Rat King’s upper taper blends back into the knot for the final five rings. Keep the duplicate tip vertices inside the pom when changing the crown height.
+The [two local adjustments](../source/tailor.py) use the existing `cinch` and `side_fold` fits. The cast adjustment lifts the lower velvet and narrows the cuff. The jump adjustment reshapes the cat side of the fold and the roll below it. Leave the first weighted ring and the pom in place. Check the silhouette and the amount of ear showing at takeoff as well as the projected length of each crossing. Inspect the intervals between animation keys, especially the first jump interval and the cast between keys 11 and 12.
 
 ## Where to make a change
 

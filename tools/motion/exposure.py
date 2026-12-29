@@ -9,7 +9,7 @@ import numpy as np
 
 from verify_swing import Tree, check, lib, ptr
 
-lib.exposure.argtypes = [ptr, ptr, ptr, ct.c_int, ptr, ct.c_int, ptr]
+lib.exposure.argtypes = [ptr, ptr, ptr, ct.c_int, ptr, ct.c_int, ptr, ptr]
 lib.exposure.restype = None
 
 
@@ -23,15 +23,19 @@ def views(head):
     return local / np.linalg.norm(local, axis=1, keepdims=True)
 
 
-def projected(body, hat, intersecting, directions):
+def projected(body, hat, intersecting, directions, selected=None):
     tri = np.ascontiguousarray(intersecting, dtype=np.float64)
     rays = np.ascontiguousarray(directions, dtype=np.float64)
     check(tri.ndim == 3 and tri.shape[1:] == (3, 3), 'Bad cap triangles')
     check(rays.ndim == 2 and rays.shape[1:] == (3,) and
           np.allclose(np.linalg.norm(rays, axis=1), 1), 'Bad view directions')
     result = np.zeros(len(rays), dtype=np.float64)
+    if selected is not None:
+        selected = np.ascontiguousarray(selected, dtype=np.uint8)
+        check(selected.shape == (body.n,), 'Bad body face mask')
     lib.exposure(body.obj, hat.obj, tri.ctypes.data, len(tri),
-                 rays.ctypes.data, len(rays), result.ctypes.data)
+                 rays.ctypes.data, len(rays), result.ctypes.data,
+                 None if selected is None else selected.ctypes.data)
     check(np.isfinite(result).all(), 'Nonfinite projected length')
     return result
 
@@ -47,3 +51,7 @@ def self_check():
     np.testing.assert_allclose(values, [1., 1., np.sqrt(2./3.)], atol=1e-8)
     for body, cap in ((np.vstack((floor, screen)), cloth), (floor, np.vstack((cloth, screen)))):
         np.testing.assert_allclose(projected(Tree(body), Tree(cap), cloth, rays), [0, 1, 0])
+    # Excluding a foreground surface from the count must not reveal crossings behind it.
+    body = Tree(np.vstack((floor, screen)))
+    np.testing.assert_allclose(projected(body, Tree(cloth), cloth, rays, [1, 0]), [0, 1, 0])
+    np.testing.assert_allclose(projected(body, Tree(cloth), cloth, rays, [0, 1]), [0, 0, 0])
