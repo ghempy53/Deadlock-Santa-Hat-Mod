@@ -57,6 +57,13 @@ class FitTests(unittest.TestCase):
     def test_seven_intact(self):
         self.assertFalse(hasattr(skin,'REMOVE'))
         self.assertEqual(self.current['hero_gigawatt']['bone'],'head')
+        # The reviewed lift follows the socket axis. Moving back down to
+        # the R7 center lets the rim show through the outer fur.
+        origin = np.array([2.32521, .000027, 94.523182])
+        axis = np.array([math.sin(math.radians(10)), 0, math.cos(math.radians(10))])
+        offset = self.current['hero_gigawatt']['center'] - origin
+        self.assertAlmostEqual(offset @ axis, .65, delta=.01)
+        self.assertLess(np.linalg.norm(np.cross(offset, axis)), .01)
 
     def test_rear_view(self):
         for hero in ('ghost','unicorn','bookworm','priest','hornet'):
@@ -65,6 +72,12 @@ class FitTests(unittest.TestCase):
         # Ivy's wings fan inward during a slide. The pom now clears the near wing.
         self.assertAlmostEqual(self.current['hero_tengu']['fall'], -90, delta=5)
         self.assertGreater(abs(self.current['hero_werewolf']['fall']),140)
+        # Dynamo needs rear clearance and a lateral silhouette from the front.
+        f = self.current['hero_dynamo']
+        vs, ts = hat.mesh(f['profile'])
+        _, tip = placement.anchor_points(drape.apply(vs, ts, f), ts, f)
+        self.assertLess(tip[0], f['center'][0])
+        self.assertLess(tip[1], f['center'][1] - f['radii'][1])
         # Keep the pom behind Rat King's head and out of the shoulder fur.
         f=self.current['hero_ratking']
         vs,ts=hat.mesh(f['profile'])
@@ -173,6 +186,26 @@ class FitTests(unittest.TestCase):
                     np.testing.assert_array_equal(band[mask, :3], outer[mask, :3])
                 if name == 'hero_familiar':
                     self.assertLess(band[:, 2].min(), 49.3)
+
+    def test_turnback_only_changes_inner_fur(self):
+        tested = set()
+        for key, fit in {**self.current, **self.forms}.items():
+            if 'turnback' not in fit:
+                continue
+            with self.subTest(fit=key):
+                self.assertIn('lining', fit)
+                tested.add(key)
+                crown, _, pom = hat._parts(fit['profile'])
+                vertices, faces = hat.mesh(fit['profile'])
+                before = np.array(drape.apply(vertices, faces, dict(fit, turnback=None)))
+                after = np.array(drape.apply(vertices, faces, fit))
+                np.testing.assert_array_equal(before[:, 6:], after[:, 6:])
+                np.testing.assert_array_equal(before[:len(crown.points)], after[:len(crown.points)])
+                np.testing.assert_array_equal(before[-len(pom.points):], after[-len(pom.points):])
+                diff = np.any(before[:, :3] != after[:, :3], axis=1)
+                self.assertTrue(diff.any())
+                self.assertTrue(np.all((after[diff, 7] < .2) | (after[diff, 7] > .6)))
+        self.assertTrue({'hero_bookworm', 'hero_dynamo', 'hero_nurse', 'form_baba'} <= tested)
 
     def test_refitted_cuffs(self):
         def band(key):

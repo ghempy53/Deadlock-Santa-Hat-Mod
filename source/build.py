@@ -21,7 +21,7 @@ PRIVATE = ROOT/'private'
 ROSTER = 'scripts/heroes.vdata_c'
 MODLOCK = os.getenv('MODLOCK','modlock')
 ENV = dict(os.environ,MODLOCK_NO_UPDATE_CHECK='1')
-VERSION = 'deadlock-santa-hats-r7.vpk'
+VERSION = 'deadlock-santa-hats-r8.vpk'
 
 
 def check(condition, message):

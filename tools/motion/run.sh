@@ -9,4 +9,9 @@ if [ "$(uname)" = Darwin ]; then
 else
     "${CXX:-c++}" -std=c++17 -O3 -fPIC -shared "$HERE/intersect.cpp" -o "$SWING_LIBRARY"
 fi
-"${PYTHON:-python3}" -B "$HERE/verify_swing.py" "$@"
+if [ "${1:-}" = "--poses" ]; then
+    shift
+    "${PYTHON:-python3}" -B "$HERE/verify_poses.py" "$@"
+else
+    "${PYTHON:-python3}" -B "$HERE/verify_swing.py" "$@"
+fi
