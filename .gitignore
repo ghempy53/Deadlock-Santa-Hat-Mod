@@ -1,6 +1,6 @@
 # Only the current player package belongs in Git.
 *.vpk
-!/deadlock-santa-hats-r9.vpk
+!/deadlock-santa-hats-r10.vpk
 
 # Local inputs, extracted resources and generated previews
 private/

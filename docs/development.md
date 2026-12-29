@@ -29,6 +29,9 @@ Violet’s −118° fall gives a 10.92-unit arm. The 2.20-unit limit corresponds
 - `reach` and `lift` move the free end horizontally and vertically. The cuff stays fixed. Each `relief` entry contains a center relative to the fit, a spread along each axis and a local offset.
 - `lining` pulls the inner fur rows inward along both horizontal axes and under the brow. Maintain a continuous surface and matching normals at both UV seams.
 - `turnback` adds a second inward fold to a lined cuff. Its two values set the fraction of the remaining radius to tuck in and the drop in model units. It leaves the visible outer roll, crown and pom in place. Paige’s arch tapers the fold beside her bun. Inspect the temples and nape from below at every detail level.
+- Bebop’s `cinch` gives two taper fractions, three local offsets and the lower and peak cloth coordinates. The [custom bend](../source/tailor.py) then raises the inner arc over the stud. Include the gap between cast keys 11 and 12 when checking clearance.
+- Calico’s `side_fold` uses sixteen cross sections on rows 7–22. Shape the lower rows around the ear without disturbing the bun or either head preset.
+- Ivy’s fold uses a separate pass before normal generation. Move the pom with the knot and smooth the top of the velvet across its UV seam. Check the zipline and slide together.
 - `travel` caps the pom’s displacement. The solver also caps it at 40% of the arm length. A rigid attachment follows its original joint.
 
 Compare the front, both profiles and the rear. Check placement during animation and hero select. Make room in the hat for hair, gear and ears. Preserve all original draws, morphs, skin weights and material assignments at every detail level. Verify the exported package again after each change.

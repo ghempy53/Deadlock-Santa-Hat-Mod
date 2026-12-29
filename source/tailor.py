@@ -131,6 +131,49 @@ def viper(x,y,z,center):
     return x+a,y+b,z+c
 
 
+# Each row follows the velvet from the seated side of the bun to the tie.
+# Span, inner and outer (y,z) and tilt are in the head's bind coordinates.
+_CALICO_FOLD = (
+    (-9.14,5.55, -4.33,4.15,  3.65,5.72,-.27),
+    (-8.95,5.35, -4.83,5.03,  2.55,6.85, .19),
+    (-7.78,5.12, -5.32,5.89, -1.48,8.85, .36),
+    (-7.70,4.85, -5.79,6.61, -5.23,8.82, .45),
+    (-7.27,4.62, -6.16,6.96, -5.52,9.05, .38),
+    (-6.75,4.38, -6.49,7.38, -5.85,9.27, .28),
+    (-6.20,4.12, -6.82,7.73, -6.16,9.51, .20),
+    (-5.70,3.86, -7.11,8.00, -6.44,9.85, .14),
+    (-5.21,3.62, -7.36,8.24, -6.70,10.26,.08),
+    (-4.77,3.34, -7.59,8.45, -6.97,10.69,0.),
+    (-4.35,3.12, -7.80,8.57, -7.27,11.04,0.),
+    (-3.97,2.94, -8.00,8.58, -7.59,11.34,0.),
+    (-3.60,2.73, -8.17,8.46, -7.88,11.63,0.),
+    (-3.21,2.55, -8.30,8.19, -8.51,11.44,0.),
+    (-2.79,2.32, -8.40,7.74, -9.10,11.00,0.),
+    (-2.21,2.08, -8.55,7.12, -9.55,10.31,0.),
+)
+
+
+def _calico_fold(u, j, center):
+    a,b,yi,zi,yo,zo,tilt = _CALICO_FOLD[j]
+    angle = math.tau*(u % 1.)
+    s,c = math.sin(angle),math.cos(angle)
+    x = .5*(a+b+(b-a)*s)
+    y = .5*(yi+yo+(yi-yo)*c)
+    z = .5*(zi+zo+(zi-zo)*c)-tilt*s
+    # Raise a soft arch on the cat's ear side while the fold sweeps past.
+    arch = hat._smooth((j-.2)/2.8)*hat._smooth((12-j)/8.)
+    z += 1.72*arch*(1.-.64*c)*(.35+.65*math.exp(-((x+2.)/4.7)**2))
+    # Roll the upper edge into the bend and gather the velvet near the tie.
+    z += .68*hat._smooth((j-3)/5.)*hat._smooth((16-j)/4.)*(1.-.17*c)
+    pleat = (.44*math.cos(angle*4+j*.43)+.58*math.sin(angle*3-j*.65)
+             +.39*math.cos(angle*7-j*.22))*(.8+.2*c)
+    fold = .115*pleat*hat._smooth((16-j)/4.)
+    x += s*fold*hat._smooth((j+1)/4.)
+    y -= fold
+    z -= c*fold
+    return x+center[0],y+center[1],z+center[2]
+
+
 def calico(x,y,z,center):
     # Two-stage roll. The velvet takes the bun's volume while the cuff hugs the hairline.
     a,b,c=center
@@ -221,6 +264,74 @@ _CUTS = {
 }
 
 
+def _bebop_fold(x, y, z, u, v, fit):
+    """Pass over the retracting plate without raising the fur or moving the tie."""
+    cx, cy, cz = fit['center']
+    smooth = hat._smooth
+    # Pull in the midsection, then let the loose end fall at full width.
+    sx, sy, dx, dy, dz, lo, hi = fit['cinch']
+    w = smooth((v-lo)/(hi-lo)) * smooth((.86-v)/(.86-hi))
+    x += w * (dx - (x-cx)*sx)
+    y += w * (dy - (y-cy)*sy)
+    z += w * dz
+    # Open the rear of the bend over the shoulder stud.
+    ease = smooth((v-.225)/.145) * smooth((.67-v)/(.67-.37))
+    ease *= smooth((4.5-(x-cx))/6.)
+    x += .9*ease
+    y -= .45*ease
+    z += 1.75*ease
+    # Round the outer arc, leaving a deeper tuck along its inner seam.
+    dome = smooth((v-.22)/.28) * smooth((.82-v)/.32)
+    z += dome * (.6 - .55*math.cos(math.tau*u))
+    y -= dome * .8
+    y += w * .09 * (cy-y)
+    x += w * .09 * (cx-x) * .66
+    z -= w * smooth((x-cx+.5)/6) * 1.15
+    # The stud reaches this side between retraction keys 11 and 12.
+    z += 1.9*exp(-((x-cx-2.85)/3.5)**2-((y-cy+4.7)/2.1)**2-((z-cz-10.2)/2.8)**2)
+    return x, y, z
+
+
+def _ivy(points, end, bobble, center):
+    """Draw velvet ahead of the two wing spurs. Keep the tuft at its sewn knot."""
+    smooth = hat._smooth
+    cx, cy, cz = center
+    before = points[end][:3]
+    for i in range(end + 1):
+        v = points[i]
+        x, y, z = v[0]-cx, v[1]-cy, v[2]-cz
+        rise = smooth((z-2.3)/6) * smooth((1.-v[7])/.12)
+        x += 5.5*rise*(1-smooth((-y-3)/6))*(1-.39*smooth((x-1)/7))*(1-.42*smooth((y+.5)/4))
+        y += .25*rise
+        scale = (.3 + .12*smooth((x+3)/8) + .23*smooth((x-3)/5)
+                 + .44*smooth((y+3)/4) + .40*smooth((-y-4.8)/4.5))
+        z -= max(z-1.35, 0)*(1-scale)*smooth((x+7)/3.8)
+        z -= .78*smooth((-y-7.2)/2.9)
+        points[i] = (x+cx, y+cy, z+cz) + v[3:]
+    offset = tuple(a-b for a,b in zip(points[end],before))
+    for i in range(bobble, len(points)):
+        v = points[i]
+        points[i] = tuple(a+b for a,b in zip(v,offset)) + v[3:]
+
+    # Relax only the upper fold. Weld the duplicate meridian on every pass.
+    n = 48
+    stride = n+1
+    if end+1 != 26*stride+2*n:
+        raise ValueError('Review Ivy crown topology')
+    for _ in range(3):
+        prev = points.copy()
+        for j in range(7,25):
+            w = .72*smooth((j-6)/6)*smooth((25-j)/5)
+            for k in range(n):
+                i = j*stride+k
+                v = prev[i]
+                near = (i-stride, i+stride, j*stride+(k-1)%n, j*stride+(k+1)%n)
+                p = tuple(v[d]+w*(.25*sum(prev[a][d] for a in near)-v[d]) for d in range(3))
+                points[i] = p+v[3:]
+            seam = j*stride+n
+            points[seam] = points[seam-n][:3]+prev[seam][3:]
+
+
 def shape(fitted, triangles, fit):
     """Apply after placement in bind-pose coordinates. Keep the pom rigid."""
     cut = _CUTS.get(fit.get('path'))
@@ -291,7 +402,23 @@ def shape(fitted, triangles, fit):
         if i<=end and (lift or reach):
             w = hat._smooth((v[7]-.37)/.5)
             x,y,z = (a+w*b for a,b in zip((x,y,z),offset))
+        if i <= end and cut is calico and fit.get('side_fold'):
+            # Use the cloth UVs so the two sides of the seam meet exactly.
+            row = round((len(hat._CUTS)+1)*v[7]) - 7
+            if 0 <= row < len(_CALICO_FOLD):
+                x, y, z = _calico_fold(v[6], row, fit['center'])
+            # Scoop out the front of the shoulder cat's path on takeoff.
+            # Retain the volume on the opposite side over the bun.
+            if -3 <= row <= 2:
+                tuck = 2.6*exp(-((x-cx-2.2)/2.9)**2-((y-cy-2.)/3.8)**2-((z-cz-6.25)/2.45)**2)
+                y -= tuck
+                z -= .35*tuck
+        if i <= end and cut is _bebop and fit.get('cinch'):
+            x, y, z = _bebop_fold(x, y, z, v[6], v[7], fit)
         adjusted[i] = (x,y,z) + tuple(v[3:])
+
+    if fit.get('path') == 'models/heroes_wip/ivy/ivy.vmdl_c':
+        _ivy(adjusted, end, bobble, fit['center'])
 
     # Recompute surface normals, sharing the result at UV seams.
     normals = {v[:3]: [0.,0.,0.] for v in adjusted[:bobble]}
