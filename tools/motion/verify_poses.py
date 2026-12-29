@@ -3,7 +3,7 @@
 Only the named full-body, non-additive clips are evaluated.
 Helpers are evaluated with their body group plus the default body.
 Use neutral swing throughout. Also test 12 full excursions at each key time
-on the three R10 fits. These extremes are not a simulation of the solver.
+on the STRESS clips. These extremes are not a simulation of the solver.
 """
 import argparse
 import json
@@ -48,17 +48,22 @@ CASES = {
         'slide_getup': 21, 'primary_stand_idle': 61, 'jump_start': 25, 'ability_true_form': 49,
         'stone_form_cast': 9, 'ui_hero_select': 51,
     },
+    'hero_necro': {'ui_hero_select': 5, 'run_n': 17, 'dash_air_forward': 26},
+    'hero_magician': {'ui_hero_select': 15, 'jump_start': 25, 'primary_run_n': 17},
+    'hero_bookworm': {'ui_pose': 12, 'out_of_combat_stand_idle': 41, 'respawn_countdown_idle': 41},
+    'hero_mirage': {'zipline_loop': 96, 'ability_tornado': 16, 'ui_main_menu': 8, 'jump_start': 26},
     'hero_unicorn': {'zipline_attached_loop': 103},
 }
 
 # No moving contacts are allowed. Compare the visible length of the remaining
 # seated crown crossings as well, so a change cannot simply hide them in the base.
 EXPOSURE_LIMITS = {
-    ('hero_bebop', 'ability_generic_cast'): 1440.,
-    ('hero_nano', 'jump_start'): 247.,
-    ('hero_tengu', 'zipline_loop'): 0.,
+    # Total velvet, total fur, rear velvet, rear fur. Keep Ivy's velvet check.
+    ('hero_bebop', 'ability_generic_cast'): (1348., 716., 519., 128.),
+    ('hero_nano', 'jump_start'): (186., 682., 101., 93.),
+    ('hero_tengu', 'zipline_loop'): (0., np.inf, 0., np.inf),
 }
-STRESS = {key for key, _ in EXPOSURE_LIMITS}
+STRESS = {key for key, _ in EXPOSURE_LIMITS} | {'hero_mirage', 'hero_bookworm', 'hero_necro', 'hero_nurse'}
 
 # Include the parent and equipment even when the helper is normally hidden.
 HELPERS = {
@@ -273,7 +278,7 @@ def audit(package, folder, key, fit):
         intermediate = intermediate_forced = 0
         collisions = pom_hits = face_hits = 0
         forced = forced_pom = worst_sum = 0
-        lengths = np.zeros((2, 8))
+        lengths = np.zeros((3, 8))
         limit = EXPOSURE_LIMITS.get((key, label))
         for i, pose in enumerate(poses):
             transforms = pose[joints] @ bind
@@ -286,7 +291,7 @@ def audit(package, folder, key, fit):
                 # Use the whole posed body as an occluder, including the cat.
                 full = Tree(body[faces])
                 rays = exposure.views(transforms[head])
-                for index, group in enumerate((moving, fixed)):
+                for index, group in enumerate((moving, fixed, band)):
                     crossing = group[full.hit(cap, group) >= 0]
                     lengths[index] += exposure.projected(full, hat, cap[crossing], rays)
             if not outside.all():
@@ -314,11 +319,13 @@ def audit(package, folder, key, fit):
             print(key, label, intermediate, 'neutral and', intermediate_forced,
                   'forced contacts between keys in', len(poses)-count, 'additional poses', flush=True)
         if limit is not None:
-            print(key, label, 'projected units across eight views, moving and fixed',
+            print(key, label, 'projected units across eight views, loose, fixed, fur',
                   lengths.sum(axis=1).round(2), 'rear three', lengths[:, 3:6].sum(axis=1).round(2),
                   flush=True)
+            rear = lengths[:, 3:6]
+            totals = (lengths[:2].sum(), lengths[2].sum(), rear[:2].sum(), rear[2].sum())
         if (collisions or forced or intermediate or intermediate_forced
-                or (limit is not None and lengths.sum() > limit)):
+                or (limit is not None and any(a > b for a, b in zip(totals, limit)))):
             yield key + suffix + ' ' + label
 
 

@@ -16,7 +16,7 @@ def require(ok, message):
         raise ValueError('Headwear: '+message)
 
 
-def replacement(blocks, mesh, draws, target_draw, select, lod):
+def replacement(blocks, mesh, draws, target_draw, select, lod, slot=0):
     """Reconstruct one stream, including any adjacent draws sharing it."""
     tag, raw = blocks[mesh['m_nDataBlock']]
     require(tag == 'MDAT', 'missing draw data')
@@ -24,15 +24,15 @@ def replacement(blocks, mesh, draws, target_draw, select, lod):
     calls = scene['m_drawCalls']
     require(len(calls) == len(draws) and not scene['m_meshlets'] and
             not scene['m_rtProxyDrawCalls'], 'unexpected layout')
-    stream = mesh['m_indexBuffers'][0]
+    stream = mesh['m_indexBuffers'][slot]
     require(stream['m_nElementSizeInBytes'] == 2 and stream['m_bMeshoptCompressed']
             and not stream['m_bCompressedZSTD']
             and blocks[stream['m_nBlockIndex']][0] == 'MIDX', 'unexpected index format')
-    require(calls[target_draw]['m_indexBuffer']['m_hBuffer'] == 0, 'wrong stream')
+    require(calls[target_draw]['m_indexBuffer']['m_hBuffer'] == slot, 'wrong stream')
     out = bytearray()
     for j, (call, (xyz, ix)) in enumerate(zip(calls, draws)):
         binding = call['m_indexBuffer']
-        if binding['m_hBuffer'] != 0:
+        if binding['m_hBuffer'] != slot:
             continue
         require(binding['m_nBindOffsetBytes'] == call['m_nBaseVertex'] == 0 and
                 2*call['m_nStartIndex'] == len(out) and ix.size == call['m_nIndexCount']
@@ -55,6 +55,7 @@ def prepare(source, path):
     blocks = list(s2.blocks(source))
     names = [prefix]+[prefix+'_lod'+str(i) for i in range(1, len(hashes))]
     levels = wraith.export(blocks, names)
+    slot = 1 if select in (graves_buns, millinery.crown_points) else 0
     ci, = [j for j,(tag,_) in enumerate(blocks) if tag == 'CTRL']
     ctrl = kvread.loads(blocks[ci][1])
     for mesh in ctrl['embedded_meshes']:
@@ -62,9 +63,9 @@ def prepare(source, path):
         if name not in names:
             continue
         lod = names.index(name)
-        raw = replacement(blocks, mesh, levels.pop(name), draw, select, lod)
+        raw = replacement(blocks, mesh, levels.pop(name), draw, select, lod, slot)
         require(sha256(raw).hexdigest() == hashes[lod], 'unexpected indices '+name)
-        mesh['m_indexBuffers'][0].update(m_nBlockIndex=len(blocks), m_bMeshoptCompressed=False)
+        mesh['m_indexBuffers'][slot].update(m_nBlockIndex=len(blocks), m_bMeshoptCompressed=False)
         blocks.append(('MIDX',raw))
     require(not levels, 'missing detail level')
     blocks[ci] = ('CTRL',skin.compress(ctrl))
@@ -111,7 +112,28 @@ def ivy(xyz, ix, lod):
     return low[labels] > 78
 
 
+def graves_buns(xyz, ix, lod):
+    # Only the two tied buns and their wisps fit entirely inside these
+    # spheres. Keep the scalp and all long locks that enter either sphere.
+    labels = wraith.islands(xyz, ix)
+    chosen = np.zeros(len(ix), dtype=bool)
+    for y in (-4.7, 4.7):
+        radius2 = np.sum((xyz - (-8.2, y, 87.5))**2, axis=1)
+        farthest = np.zeros(len(xyz))
+        np.maximum.at(farthest, labels, radius2[ix].max(1))
+        chosen |= farthest[labels] < 4**2
+    return chosen
+
+
 RULES = {
+    'models/heroes_wip/necro/necro.vmdl_c': (
+        'e687cc194e9eadcc8d046314dd3f109fbc51d8558b7505bce76eeac876a25f93',
+        'necro', 1, graves_buns, (
+            'afaebfdf3142503cbd266a3b32ac10a2c6b99d197dfc14de32998aa97fa50db5',
+            '68a2b7eefe06722e4e83a0715c584fa9b00dda0b19110862d8fdc3b9328caf68',
+            '2c8ab2d4c61fde237551bd17cdd1896ae66e5bdfb48961d522c1e6d720b67781',
+            'b7b57a20d5f1d411c06b6cd4ad3e5175363b786d299a94b8b004370921a6afa9',
+        )),
     'models/heroes_wip/drifter/drifter.vmdl_c': (
         '61ce7269d75d8c4047da9082e8e0641e18ee691f55b1f7940d64578fdaf36caa',
         'drifter_model', 0, drifter, (
