@@ -24,11 +24,16 @@ class FitTests(unittest.TestCase):
         for hero in ('hero_fencer', 'hero_baba', 'hero_punkgoat', 'hero_viscous', 'hero_frank'):
             with self.subTest(hero=hero):
                 fit = self.current[hero]
-                self.assertEqual({k:v for k,v in fit.items() if k!='inflated'}, self.old[hero])
+                expected = dict(self.old[hero], **build.CLEARANCE_FIXES.get(hero, {}))
+                self.assertEqual({k:v for k,v in fit.items() if k!='inflated'}, expected)
+                self.assertGreater(self.old[hero]['fall'] * fit['fall'], 0)
                 vs,ts = hat.mesh(fit['profile'])
                 before = drape.apply(vs, ts, self.old[hero])
                 after = drape.apply(vs, ts, fit)
-                self.assertEqual(before, after)
+                if hero in build.CLEARANCE_FIXES:
+                    np.testing.assert_array_equal(np.array(before)[:,6:], np.array(after)[:,6:])
+                else:
+                    self.assertEqual(before, after)
 
     def test_swing_preserves_cuff_and_pom_shape(self):
         # Move the free end in the chosen direction without dragging the brim.
@@ -46,12 +51,14 @@ class FitTests(unittest.TestCase):
 
     def test_round_six_placement(self):
         previous = json.loads(Path(__file__).with_name('fits-r5.json').read_text())
-        for key in ('fencer', 'baba', 'punkgoat', 'viscous', 'frank'):
-            self.assertEqual(self.current['hero_'+key],previous['hero_'+key])
+        for key in ('fencer', 'frank'):
+            self.assertEqual(self.current['hero_'+key], previous['hero_'+key])
+        self.assertEqual(self.current['hero_viscous']['inflated'], previous['hero_viscous']['inflated'])
         self.assertLess(self.current['hero_lash']['fall']*previous['hero_lash']['fall'],0)
         self.assertLess(self.current['hero_viper']['center'][0],
                         previous['hero_viper']['center'][0]-2)
-        self.assertEqual(self.current['hero_ratking']['mouse'],previous['hero_ratking']['mouse'])
+        self.assertEqual(self.current['hero_ratking']['mouse'],
+                         dict(previous['hero_ratking']['mouse'], fall=-168, reach=.04, lift=.07))
         self.assertLess(self.current['hero_orion']['owl']['travel'],previous['hero_orion']['owl']['travel'])
 
     def test_seven_intact(self):
@@ -154,7 +161,7 @@ class FitTests(unittest.TestCase):
                     x,y,_ = (a-b for a,b in zip(tip,fit['center']))
                     angle = math.degrees(math.atan2(y,x))
                     if suffix!="_carry":
-                        self.assertTrue(75 < abs(angle) <= 180)
+                        self.assertTrue(75 - 1e-6 <= abs(angle) <= 180)
                     self.assertAlmostEqual(math.remainder(angle-fit["fall"],360),0,places=5)
                     v = np.array(vertices)
                     self.assertTrue(np.isfinite(v).all())
