@@ -53,6 +53,7 @@ CASES = {
     'hero_bookworm': {'ui_pose': 12, 'out_of_combat_stand_idle': 41, 'respawn_countdown_idle': 41},
     'hero_mirage': {'zipline_loop': 96, 'ability_tornado': 16, 'ui_main_menu': 8, 'jump_start': 26},
     'hero_unicorn': {'zipline_attached_loop': 103},
+    'hero_ghost': {'slide_getup': 16},
 }
 
 # No moving contacts are allowed. Compare the visible length of the remaining
@@ -75,7 +76,7 @@ DETAIL_LIMITS = {
     'hero_bebop': (67., 19.5),
     'hero_nano': (108., 18.),
 }
-STRESS = {key for key, _ in EXPOSURE_LIMITS} | {'hero_mirage', 'hero_bookworm', 'hero_necro', 'hero_nurse'}
+STRESS = {key for key, _ in EXPOSURE_LIMITS} | {'hero_mirage', 'hero_bookworm', 'hero_necro', 'hero_nurse', 'hero_unicorn', 'hero_ghost'}
 
 # Include the parent and equipment even when the helper is normally hidden.
 HELPERS = {
@@ -304,7 +305,8 @@ def audit(package, folder, key, fit):
     check(clips.keys() == CASES[key].keys(), 'Missing animation')
     for label, count in CASES[key].items():
         target = OBJECT_LIMITS.get((key, label))
-        divisions = 8 if target else 1
+        # Catch the brief shawl contact just after the first slide recovery key.
+        divisions = 8 if target or key == 'hero_ghost' else 1
         if target:
             check(selected is not None and selected.any(), 'Missing moving obstacle')
         if (target and key == 'hero_bebop'

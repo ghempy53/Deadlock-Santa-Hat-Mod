@@ -8,9 +8,8 @@ import hat
 def paige(x,y,z,center):
     a,b,c=center
     x,y,z=x-a,y-b,z-c
-    arch=hat._smooth((-x-.35)/6.)*exp(-((y+.4)/5.5)**4)*hat._smooth((10.5-z)/6.25)
-    x+=arch*2.57+hat._smooth((x-2)/3.7)*exp(-((y+2.3)/3.2)**2)*hat._smooth((8.-z)/4.)*.47
-    z+=arch*2.66
+    # Ease the brow over the front curl. The back now sits directly on the hair.
+    x+=hat._smooth((x-2)/3.7)*exp(-((y+2.3)/3.2)**2)*hat._smooth((8.-z)/4.)*.47
     return x+a,y+b,z+c
 
 
@@ -23,17 +22,6 @@ def solomon(x,y,z,center):
     return x+a,y+b,z+c
 
 
-def geist(x,y,z,center):
-    a,b,c=center
-    x,y,z=x-a,y-b,z-c
-    sweep=hat._smooth((-y-1.5)/4)*exp(-((x+1.25)/4.5)**2)*hat._smooth((9-z)/5.5)
-    high=hat._smooth((-x+.7)/5.2)*hat._smooth((y+.3)/3.7)*hat._smooth((8.-z)/4.8)
-    x-=.82*high
-    y+=sweep*2.27+.34*high+hat._smooth((y-2)/4.)*hat._smooth((7.-z)/4.)*.35
-    z+=sweep*1.65+.52*high
-    return x+a,y+b,z+c
-
-
 def mcginnis(x,y,z,center):
     a,b,c=center
     x,y,z=x-a,y-b,z-c
@@ -43,14 +31,11 @@ def mcginnis(x,y,z,center):
     return x+a,y+b,z+c
 
 
-def _celeste(x,y,z,center):
-    a,b,c=center
-    brow=exp(-((y+.62)/4.35)**2)*hat._smooth((x-.18)/5.35)
-    ribbon=exp(-((y-.30)/6.4)**2)*hat._smooth((-x-.5)/5.2)
-    root=hat._smooth((95.55-z)/11.1)
-    x+=root*(1.22*ribbon-1.98*brow)
-    z+=root*(2.8*brow+4.35*ribbon)
-    return x,y,z
+def _celeste(x, y, z, center):
+    # Only lift the front edge around the horn. The old rear arch cleared a bow.
+    brow = exp(-((y+.62)/4.35)**2)*hat._smooth((x-.18)/5.35)
+    root = hat._smooth((95.55-z)/11.1)
+    return x-2.04*root*brow, y, z+2.84*root*brow
 
 
 def _bebop(x, y, z, center):
@@ -392,7 +377,6 @@ _CUTS = {
     'models/heroes_wip/ratking/ratking.vmdl_c': ratking,
     'models/heroes_staging/nano/nano_v2/nano.vmdl_c': calico,
     'models/heroes_wip/doorman_v2/doorman.vmdl_c': doorman,
-    'models/heroes_wip/geist/geist.vmdl_c': geist,
     'models/heroes_wip/mcginnis/mcginnis.vmdl_c': mcginnis,
     'models/heroes_wip/bookworm/bookworm.vmdl_c': paige,
     'models/heroes_staging/gigawatt_prisoner/gigawatt_prisoner.vmdl_c': _seven,
@@ -428,6 +412,76 @@ def _bebop_fold(x, y, z, u, v, fit):
     # The stud reaches this side between retraction keys 11 and 12.
     z += 1.9*exp(-((x-cx-2.85)/3.5)**2-((y-cy+4.7)/2.1)**2-((z-cz-10.2)/2.8)**2)
     return x, y, z
+
+
+def _calico_drape(points, end, bobble, center):
+    """Roll the crest over sooner and ease the tip down to the zipline limit."""
+    cx, cy, cz = center
+    # Ease the takeoff side around the ear tips without compressing the bun.
+    pocket = {7: (0., -.02, .04), 8: (-.2, -.57, -.39),
+              9: (-.74, -.53, .45), 10: (0., .01, .42),
+              11: (0., 0., .26), 12: (0., 0., .05)}
+    for i, v in enumerate(points):
+        if end < i < bobble:
+            continue
+        x, y, z = v[:3]
+        if i < bobble:
+            row = round((len(hat._CUTS)+1)*v[7])
+            blend = hat._smooth((row-19.)/6.)
+            drop = 1.05*max(0., z-cz-7.65)/3.84
+            drop += 1.85*hat._smooth((cy-y-4.95)/3.8)
+            z -= drop*(1.-blend) + .4*blend
+            if row in pocket:
+                gain = math.sin(math.pi*(v[6]%1.))**6
+                dx, dy, dz = pocket[row]
+                x, y, z = x+gain*dx, y+gain*dy, z+gain*dz
+        else:
+            z -= .4
+        points[i] = (x,y,z) + v[3:]
+
+    # Spread the bend over three fixed rings, leaving the weighted fold alone.
+    # Each row includes both copies of the UV seam.
+    curve = {7: (.31, 0., -.25, 0.), 8: (.83, -.14, .06, .35),
+             9: (.33, 0., .13, .06)}
+    stride = next(i for i, v in enumerate(points) if v[7] != points[0][7])
+    for row, (step, dx, dy, dz) in curve.items():
+        for i in range((row-1)*stride, row*stride):
+            v, after = points[i], points[i+stride]
+            gain = math.sin(math.pi*(v[6]%1.))**6
+            if row == 7:
+                gain *= hat._smooth((v[0]-cx+3.75)/1.8)
+            xyz = tuple(a+gain*(step*(b-a)+d) for a, b, d in zip(v, after, (dx,dy,dz)))
+            points[i] = xyz + v[3:]
+
+
+def _low_bebop(points, end, bobble, fit):
+    """Roll the crown over the cast stud and carry the pom with the tie."""
+    smooth = hat._smooth
+    center = fit['center']
+    angle = math.radians(fit['fall'])
+    offset = (.58*math.cos(angle), .58*math.sin(angle), -3.)
+    for i, p in enumerate(points):
+        if i >= bobble:
+            points[i] = tuple(a+b for a,b in zip(p,offset)) + p[3:]
+            continue
+        row = round(p[7]*(len(hat._CUTS)+1))
+        if i > end or row < 9:
+            continue
+        x, y, z = (a-b for a, b in zip(p, center))
+        if row == 9:
+            # Leave the retracting stud a little more room inside the fold.
+            x += .12*smooth((x-1.)/1.5)*smooth((-y-2.)/1.5)
+        else:
+            tie = smooth((row-18.)/6.)
+            crest = .38*math.log1p(exp((z-11.3)/.62))
+            fall = .42*smooth((-y-3.2)/6.)*smooth((row-10.)/6.)
+            z -= (1.-tie)*(crest+fall)
+            # Add fullness under the bend and turn the end down alongside the head.
+            inside = smooth((math.cos(math.tau*(p[6] % 1.-.085))+.5)/1.5)
+            z -= smooth((22.-row)/3.)*(1.6*inside*smooth((row-12.)/5.) + .35*smooth((row-14.)/4.))
+            y -= 1.25*smooth((row-10.)/5.)*smooth((23.-row)/4.)
+            x, y, z = (a+tie*b for a,b in zip((x,y,z),offset))
+        points[i] = (x+center[0], y+center[1], z+center[2]) + p[3:]
 
 
 def _ivy(points, end, bobble, center):
@@ -592,6 +646,11 @@ def shape(fitted, triangles, fit):
 
     if fit.get('path') == 'models/heroes_wip/ivy/ivy.vmdl_c':
         _ivy(adjusted, end, bobble, fit['center'])
+
+    if cut is _bebop and fit.get('cinch'):
+        _low_bebop(adjusted, end, bobble, fit)
+    elif cut is calico:
+        _calico_drape(adjusted, end, bobble, fit['center'])
 
     # Recompute surface normals, sharing the result at UV seams.
     normals = {v[:3]: [0.,0.,0.] for v in adjusted[:bobble]}

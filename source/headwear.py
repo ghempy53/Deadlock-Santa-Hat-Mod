@@ -4,6 +4,7 @@ from struct import unpack_from
 
 import numpy as np
 
+import hair
 import kvread
 import millinery
 import s2
@@ -17,6 +18,10 @@ def require(ok, message):
 
 
 def replacement(blocks, mesh, draws, target_draw, select, lod, slot=0):
+    return replace_draws(blocks, mesh, draws, {target_draw: select}, lod, slot)
+
+
+def replace_draws(blocks, mesh, draws, selectors, lod, slot):
     """Reconstruct one stream, including any adjacent draws sharing it."""
     tag, raw = blocks[mesh['m_nDataBlock']]
     require(tag == 'MDAT', 'missing draw data')
@@ -28,7 +33,8 @@ def replacement(blocks, mesh, draws, target_draw, select, lod, slot=0):
     require(stream['m_nElementSizeInBytes'] == 2 and stream['m_bMeshoptCompressed']
             and not stream['m_bCompressedZSTD']
             and blocks[stream['m_nBlockIndex']][0] == 'MIDX', 'unexpected index format')
-    require(calls[target_draw]['m_indexBuffer']['m_hBuffer'] == slot, 'wrong stream')
+    for target in selectors:
+        require(calls[target]['m_indexBuffer']['m_hBuffer'] == slot, 'wrong stream')
     out = bytearray()
     for j, (call, (xyz, ix)) in enumerate(zip(calls, draws)):
         binding = call['m_indexBuffer']
@@ -38,8 +44,8 @@ def replacement(blocks, mesh, draws, target_draw, select, lod, slot=0):
                 2*call['m_nStartIndex'] == len(out) and ix.size == call['m_nIndexCount']
                 and ix.size and ix.max() < call['m_nVertexCount'] <= len(xyz) <= 65536,
                 'unexpected draw range')
-        if j == target_draw:
-            mask = select(xyz, ix, lod)
+        if j in selectors:
+            mask = selectors[j](xyz, ix, lod)
             require(mask.dtype == np.bool_ and mask.shape == (len(ix),) and mask.any(),
                     'invalid hat triangle selection')
             out.extend(wraith.alternate(ix, mask))
@@ -50,12 +56,17 @@ def replacement(blocks, mesh, draws, target_draw, select, lod, slot=0):
 
 
 def prepare(source, path):
-    digest, prefix, draw, select, hashes = RULES[path]
+    if path in hair.TRIMS:
+        digest, prefix, streams = hair.TRIMS[path]
+    else:
+        digest, prefix, draw, select, hashes = RULES[path]
+        slot = 1 if select in (graves_buns, millinery.crown_points) else 0
+        streams = {slot: ({draw: select}, hashes)}
+    count, = {len(hashes) for _, hashes in streams.values()}
     require(sha256(source).hexdigest() == digest, 'unreviewed input '+path)
     blocks = list(s2.blocks(source))
-    names = [prefix]+[prefix+'_lod'+str(i) for i in range(1, len(hashes))]
+    names = [prefix]+[prefix+'_lod'+str(i) for i in range(1, count)]
     levels = wraith.export(blocks, names)
-    slot = 1 if select in (graves_buns, millinery.crown_points) else 0
     ci, = [j for j,(tag,_) in enumerate(blocks) if tag == 'CTRL']
     ctrl = kvread.loads(blocks[ci][1])
     for mesh in ctrl['embedded_meshes']:
@@ -63,10 +74,12 @@ def prepare(source, path):
         if name not in names:
             continue
         lod = names.index(name)
-        raw = replacement(blocks, mesh, levels.pop(name), draw, select, lod, slot)
-        require(sha256(raw).hexdigest() == hashes[lod], 'unexpected indices '+name)
-        mesh['m_indexBuffers'][slot].update(m_nBlockIndex=len(blocks), m_bMeshoptCompressed=False)
-        blocks.append(('MIDX',raw))
+        draws = levels.pop(name)
+        for slot, (selectors, hashes) in streams.items():
+            raw = replace_draws(blocks, mesh, draws, selectors, lod, slot)
+            require(sha256(raw).hexdigest() == hashes[lod], 'unexpected indices '+name)
+            mesh['m_indexBuffers'][slot].update(m_nBlockIndex=len(blocks), m_bMeshoptCompressed=False)
+            blocks.append(('MIDX',raw))
     require(not levels, 'missing detail level')
     blocks[ci] = ('CTRL',skin.compress(ctrl))
     return s2.resource(unpack_from('<H',source,6)[0], blocks)

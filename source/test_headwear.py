@@ -4,10 +4,27 @@ from unittest.mock import patch
 
 import numpy as np
 
+import hair
 import headwear
 
 
 class HeadwearTests(unittest.TestCase):
+    def test_tails_preserve_connected_scalp(self):
+        xyz = np.array([[-8,0,82], [-5,1,82], [-6,0,80],
+                        [-8,2,82], [-5,3,82], [-6,2,80],
+                        [-6,2,80], [-5,3,82], [1,2,80]], float)
+        # Coincident points on the UV seam connect the second lock to the scalp.
+        faces = np.arange(9).reshape(3, 3)
+        for select in (hair.celeste_tail, hair.celeste_bow, hair.paige_tail, hair.paige_tie):
+            np.testing.assert_array_equal(select(xyz, faces, 0), [True, False, False])
+
+    def test_geist_comb_keeps_earring_and_opposite_side(self):
+        xyz = np.array([[1,-5,95], [1,-4,96], [2,-5,102],
+                        [1,-5,94], [2,-4,95], [1,-5,88],
+                        [1,5,95], [1,4,96], [2,5,102]], float)
+        mask = hair.geist_pin(xyz, np.arange(9).reshape(3, 3), 0)
+        np.testing.assert_array_equal(mask, [True, False, False])
+
     def test_rat_king_masks_only_detached_tall_points(self):
         # One spire, one low plate and one high part attached to a side rail.
         xyz = np.array([[48, 1, 95], [47, 2, 96], [48, 2, 115],

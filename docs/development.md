@@ -6,11 +6,9 @@ The [player guide](../README.md) covers installation. The [build guide](../tools
 
 ## Current review
 
-R13 changes only Bebop’s and Calico’s primary hats. See [the results for both moves](validation.md#cast-and-jump). R12 at `a9425d0` is the verified rollback. The player merges and installs manually. Verify the merged download before recommending it.
+R14 covers Bebop, Calico, Graves, Lady Geist, Celeste and Paige. Merged R13 at `568e5b7` is the verified rollback. Windows screenshots showed tall standing silhouettes on Bebop and Calico, the comb on Geist and the rear ponytails on Celeste and Paige. The player also requested more rear coverage for Graves. Live R14 movement still needs Windows testing. The player merges and installs manually. Verify the merged download before recommending it.
 
-The [fixed folds](../source/tailor.py) follow the existing `cinch` and `side_fold` fits. Bebop’s `_shoulder_fold` eases rows 6–9 around the shoulder and leaves a pocket for the stud at full retraction. Calico’s `_ear_fold` shapes rows 7–9 over the cat. Preserve the cuff, weighted rows, pom and stock meshes. Only the normals and tangents of a shared edge may follow a neighboring fixed row.
-
-Check the stud between cast keys 11 and 12 and again at the final key. At jump takeoff, inspect the large ear at time zero separately from the smaller fleck at 1/60 second. A higher arch hid the first ear but increased the crossing just afterward. The [motion checks](../tools/motion/README.md#visible-intersections) measure both the small features and the whole obstacle. Keep the side and rear views together when judging the result.
+The [revision check](../tools/motion/README.md#revision-check) compares every resource with R13. The two shorter hats retain their complete cuff streams. The new bends run before normal generation and move each pom with its knot. Check Bebop’s shoulder between cast keys 11 and 12 and Calico’s ear at takeoff. See the [measurements and tradeoffs](validation.md#cast-and-jump).
 
 ## Where to make a change
 
@@ -36,7 +34,7 @@ Violet’s −118° fall gives a 10.92-unit arm. The 2.20-unit limit corresponds
 - `fall` is the direction of the loose end, measured from model forward toward the left. At 180° the pom faces the rear.
 - `reach` and `lift` move the free end horizontally and vertically. The cuff stays fixed. Each `relief` entry contains a center relative to the fit, a spread along each axis and a local offset.
 - `lining` pulls the inner fur rows inward along both horizontal axes and under the brow. Maintain a continuous surface and matching normals at both UV seams.
-- `turnback` adds a second inward fold to a lined cuff. Its two values set the fraction of the remaining radius to tuck in and the drop in model units. It leaves the visible outer roll, crown and pom in place. Paige’s arch tapers the fold beside her bun. Inspect the temples and nape from below at every detail level.
+- `turnback` adds a second inward fold to a lined cuff. Its two values set the fraction of the remaining radius to tuck in and the drop in model units. It leaves the visible outer roll, crown and pom in place. Inspect the temples and nape from below at every detail level.
 - Bebop’s `cinch` gives two taper fractions, three local offsets and the lower and peak cloth coordinates. The [custom bend](../source/tailor.py) then raises the inner arc over the stud. Include the gap between cast keys 11 and 12 when checking clearance.
 - Calico’s `side_fold` uses sixteen cross sections on rows 7–22. Shape the lower rows around the ear without disturbing the bun or either head preset.
 - Ivy’s fold uses a separate pass before normal generation. Move the pom with the knot and smooth the top of the velvet across its UV seam. Check the zipline and slide together.
@@ -47,6 +45,12 @@ Compare the front, both profiles and the rear. Check placement during animation 
 ### Protecting reviewed fits
 
 The builder compares Apollo and Victor with their exact Round 3 base placements. For Baba, Billy and normal Viscous it accepts only the measured [clearance adjustments](../source/build.py) on those same placements. Keep the inflated form separate. A file can contain more than one hat. The [revision check](../tools/motion/README.md#revision-check) compares the other draw’s geometry, visibility and motion controls when only one fit changes.
+
+### Hair and accessories
+
+[Hair selectors](../source/hair.py) operate on connected pieces of specific draws. Keep the full stock buffers and use [alternate indices](../source/headwear.py) on the reviewed meshes. Paige’s tie and ponytail occupy different draws of one stream, alongside the glasses. Celeste needs three separate streams at each detail level. Her horn, top hair and earrings stay visible. Lady Geist’s comb is in the clothes draw. Preserve the neighboring earrings.
+
+Pin each complete replacement stream and check the changed triangles independently in [verify_original.py](../tools/verify_original.py). Inspect the original, the cut without the hat and the finished model from front and rear. Include Celeste’s zipline and Lady Geist’s slide recovery in any motion change. A standing pose missed both contacts during R14 development.
 
 ### Graves and Rat King
 

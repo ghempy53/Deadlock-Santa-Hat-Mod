@@ -80,6 +80,52 @@ HEADWEAR = {
 }
 
 
+# Independent draw masks. Only the listed islands can collapse to zero.
+TRIMS = {
+    'models/heroes_wip/geist/geist.vmdl_c': ('ghost', {
+        3: (3, 'geist_clothes.vmat', (
+            'cb062fd54be784cb5f95c419b7461b231cd0e166b9d27132e11d3f7925e69dca',
+            '5d118ef8e5e06fceea7a6e5b9fff9e52c7f9dd16cae8999e3dc436fd7f6519cb',
+            '46342510babc5bd81c70a69371d0bdbf05401c6d6f1d7976003b02d7af14b485',
+        )),
+    }),
+    'models/heroes_wip/bookworm/bookworm.vmdl_c': ('head', {
+        0: (0, 'boomworm_upper.vmat', (
+            '8246f751d0b68a934601f08f27174423528a706c9e8beaca4b4eb41e5949436e',
+            '9dbd4f5edd9464ddde0589b5f3a12e51a7c9af07175df3623b9fa9e966ccf215',
+            'd8c3737d36ffddd4023dc8ad05ddb80615ffc2747bdb9e4107c222c603eabed2',
+            'e88d13bf4386203aed8beb9abd49082c44a478af131057c699de2de643906e91',
+        )),
+        2: (0, 'bookworm_hair.vmat', (
+            '26690478bd3292417a4a695f6acc25a55f24e8fbdfbee70cf5501f31d8a782ab',
+            '7e7320a14f3d30aa76cef575a40c37fa8dd122ac4c4f1d319c5b1e8a56f6c0b2',
+            'f4441103d8ef4039fcd4f3d00af993ad118d2789462f7a566bbb7f8995f1e74c',
+            'd5ace08e58048fa99327b3781589a5eae428715c8a199fdbc90900f53eaa89d8',
+        )),
+    }),
+    'models/heroes_wip/unicorn/unicorn.vmdl_c': ('unicorn_body', {
+        3: (3, 'unicorn_vc.vmat', (
+            '3113f29c962316f966ca6f9484f99325334063572d9cac55551a7cb09530524f',
+            '067daecff0d22ee21d3a2e03a6941756bc39660aaeee2e6b37f16ed8001d4c09',
+            '7614500601503027f5f1b0d17c4defe048cea2e156d254d08f7d7f4179f81432',
+            '45cd39b7ce87d34a9ee685a95aa69213ff30a5ca994cb036f4afa563a9c6589e',
+        )),
+        4: (4, 'unicorn_hair.vmat', (
+            '959da892792c8383daea5a6e5d59df6348af0f58c7bf6ae92e308b49d4db1463',
+            '2b1e35b934c9dbcf5c32d1110f398a1b7d199735e52a5016068c22d24dc0b398',
+            '4ec7c6bdca5aa7db5ca43150b9100c2dea8d0823bd92a74a90b0bbe196bb2cc7',
+            'e18403db0a96d303fc11fc85b86ab9a48a660aeace0bbb8021fb41d49a751ce0',
+        )),
+        5: (5, 'unicorn_clothes.vmat', (
+            '7ead6ae9abee4a83c0437016f4259f5d6547104e5be528c680ee595f73498f17',
+            '94aceb1e88a0fffc9c984a19b961b07b473f529c2b10d6644d1eda49a0ae5f5a',
+            'aead813137080ff11f0f42dc52502174aff7f3b769a18cc2154de434d6c55164',
+            '4d01bdac9c729c521652f4a3c5168d487a1f1e824fc0c09fe9ecfe81ae501e1c',
+        )),
+    }),
+}
+
+
 def check_selection(old, new, digest):
     import numpy as np
     check(old.shape == new.shape, 'Index count changed')
@@ -90,21 +136,30 @@ def check_selection(old, new, digest):
 
 
 def check_headwear(src, dst, expected, rule, first=0):
-    import numpy as np
     base, target, masks = rule
     slot = 1 if base in ('necro', 'ratking_model') else 0
-    names = [base] + [base+'_lod'+str(i) for i in range(1, len(masks) or 4)]
+    check_draws(src, dst, expected, base, {target: (slot, None, masks)}, first)
+
+
+def check_draws(src, dst, expected, base, targets, first=0):
+    import numpy as np
+    count, = {len(masks) or 4 for _, _, masks in targets.values()}
+    slots = sorted({slot for slot, _, _ in targets.values()})
+    names = [base] + [base+'_lod'+str(i) for i in range(1, count)]
     before, after = wraith.export(src, names), wraith.export(dst, names)
     for lod, name in enumerate(names):
         mesh, = [m for m in expected['embedded_meshes'] if m['m_Name'] == name]
-        stream = mesh['m_indexBuffers'][slot]
         scene, = kvread.loads(src[mesh['m_nDataBlock']][1])['m_sceneObjects']
         calls = scene['m_drawCalls']
-        check(len(before[name]) == len(after[name]) == len(calls) > target, 'Missing draw')
-        raw = bytearray()
+        check(len(before[name]) == len(after[name]) == len(calls) > max(targets), 'Missing draw')
+        buffers = {slot: bytearray() for slot in slots}
         for i, ((p, t), (v, u)) in enumerate(zip(before[name], after[name])):
             check(np.array_equal(p, v), 'Headwear vertices changed')
-            if i == target:
+            binding = calls[i]['m_indexBuffer']['m_hBuffer']
+            if i in targets:
+                slot, material, masks = targets[i]
+                if material:
+                    check(calls[i]['m_material'].endswith('/'+material), 'Wrong accessory draw')
                 check(calls[i]['m_indexBuffer']['m_hBuffer'] == slot, 'Unexpected mask binding')
                 if base == 'necro':
                     check(calls[i]['m_material'].endswith('/necro_hair.vmat'), 'Wrong hair draw')
@@ -113,13 +168,15 @@ def check_headwear(src, dst, expected, rule, first=0):
                 check_selection(t, u, masks[lod] if masks else None)
             else:
                 check(np.array_equal(t, u), 'Neighboring draw changed')
-            if calls[i]['m_indexBuffer']['m_hBuffer'] == slot:
-                raw.extend(u.astype('<u2').tobytes())
-        # Include adjacent draws sharing the same stream, e.g. Holliday's barrel.
-        offset = len(src) + first + lod
-        check(len(raw) == stream['m_nElementCount'] * 2 and dst[offset][1] == raw,
-              'Alternate index stream mismatch')
-        stream.update(m_nBlockIndex=offset, m_bMeshoptCompressed=False)
+            if binding in buffers:
+                buffers[binding].extend(u.astype('<u2').tobytes())
+        # Check the entire stream including adjacent draws such as Paige's glasses.
+        for j, (slot, raw) in enumerate(buffers.items()):
+            stream = mesh['m_indexBuffers'][slot]
+            offset = len(src) + first + lod*len(slots) + j
+            check(len(raw) == stream['m_nElementCount'] * 2 and dst[offset][1] == raw,
+                  'Alternate index stream mismatch')
+            stream.update(m_nBlockIndex=offset, m_bMeshoptCompressed=False)
 
 
 def check_visibility(original, packed, fit):
@@ -203,9 +260,12 @@ def compare(old,new,fit):
         names+=['santahats_board','santahats_held_n','santahats_held_b','santahats_held_q']
     count=len(names)
     rule=HEADWEAR.get(fit['path'])
+    trim=TRIMS.get(fit['path'])
     indices = {wraith.PATH: 6, REM: 13}.get(fit['path'], 0)
     if rule:
         indices = len(rule[2]) or 4
+    if trim:
+        indices = sum(len(m) for m in {slot: masks for slot, _, masks in trim[1].values()}.values())
     check(len(dst)==len(src)+indices+count*3,'Unexpected resource block count')
     check([k for k,v in dst[len(src):]]==['MIDX']*indices+['MVTX','MIDX','MDAT']*count,'Unexpected new draw blocks')
     tally=Counter()
@@ -225,6 +285,9 @@ def compare(old,new,fit):
     if rule:
         check_headwear(src,dst,expected,rule)
         tally['headwear_streams']=indices
+    elif trim:
+        check_draws(src, dst, expected, *trim)
+        tally['hair_streams']=indices
     elif indices:
         check_double_stream(src, dst, expected, fit['path']==REM)
         if fit['path']==REM:

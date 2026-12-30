@@ -344,12 +344,28 @@ class FitTests(unittest.TestCase):
         v,t = hat.mesh(fit['profile'])
         pose = np.array(drape.apply(v,t,fit))
         # In this bind pose the center of the front edge clears her horn
-        # and the back rises above the ribbon. The side still hugs the hair.
+        # and the rear roll now dips over the former ponytail attachment.
         front = pose[(pose[:,0]>2) & (abs(pose[:,1])<1.2)]
         back = pose[(pose[:,0]<-3.2) & (abs(pose[:,1])<2.2)]
         side = pose[abs(pose[:,1])>5]
         self.assertGreater(front[:,2].min()-side[:,2].min(),1.5)
-        self.assertGreater(back[:,2].min()-side[:,2].min(),2.0)
+        self.assertLess(back[:,2].min(), side[:,2].min())
+        self.assertGreater(back[:,2].min(), side[:,2].min()-1.5)
+
+    def test_lower_crests_preserve_seat(self):
+        for hero, fold in [('hero_bebop', '_low_bebop'), ('hero_nano', '_calico_drape')]:
+            with self.subTest(hero=hero):
+                fit = self.current[hero]
+                profile = fit['profile']
+                mesh = hat.mesh(profile)
+                with patch.object(tailor, fold, lambda *_: None):
+                    old = np.array(drape.apply(*mesh, fit))
+                new = np.array(drape.apply(*mesh, fit))
+                n = len(hat._crown(profile).points)
+                m = len(hat._pom(profile).points)
+                np.testing.assert_array_equal(old[n:-m], new[n:-m])
+                self.assertGreater(old[:n, 2].max()-new[:n, 2].max(), 1.25)
+                self.assertTrue((new[-m:, 2] < old[-m:, 2]).all())
 
 
 if __name__=='__main__':
