@@ -1,17 +1,20 @@
-"""Compare the R13 release with merged R12, including animated hat draw streams."""
+"""Compare the R14 release with merged R13, including animated hat draw streams."""
 import argparse
 import math
 import hashlib
 import json
 from pathlib import Path
+from zipfile import ZipFile
 
-from verify_swing import drape, hat, placement, Models, check, kvread, mechanism, rigid, s2, skin, worker
+from verify_swing import drape, hat, placement, Models, check, kvread, mechanism, rigid, s2, worker
 
+import build
 
-BASE = 'a277a74224d17713f6f382f2840adcd4c90c8796df36a84b62eda8a12867c7ce'
-CHANGED = {'hero_bebop', 'hero_nano'}
+BASE = 'b2504e80b54128bde42bf5c117c93b8e94ccbb945b1e9e21d4d608a15b6625f4'
+SHORTER = {'hero_bebop', 'hero_nano'}
+CHANGED = SHORTER | {'hero_necro', 'hero_ghost', 'hero_unicorn', 'hero_bookworm'}
 
-# Keep all 17 placements, including Rat King's primary and shoulder mouse.
+# Keep all 18 placements, including Rat King's primary and shoulder mouse.
 SWING_FITS = {
     ('hero_baba', ''), ('hero_punkgoat', ''), ('hero_tengu', ''), ('hero_krill', ''),
     ('hero_viscous', ''), ('hero_orion', '_owl'), ('hero_forge', '_carry'),
@@ -22,29 +25,31 @@ SWING_FITS = {
 
 
 def check_hat(before, after, key, fit):
-    # Recreate only the hat from the R12 joints. Bound the allowed changes to
-    # positions, normals and tangents of the seat, plus the derived mesh bounds.
-    ctrl = kvread.loads(dict(before)['CTRL'])
-    cap, = [m for m in ctrl['embedded_meshes'] if m['m_Name'] == skin.NAME]
-    start = cap['m_vertexBuffers'][0]['m_nBlockIndex']
-    data = kvread.loads(before[cap['m_nDataBlock']][1])
-    bone, tip = data['m_skeleton']['m_bones']
-    geometry = hat.mesh(fit['profile'])
-    fitted = drape.apply(*geometry, fit)
-    _, streams = skin.cap(cap['m_nMeshIndex'], start, bone, tip, fit, geometry, fitted)
-    expected = before[:start] + streams + before[start+len(streams):]
-    check(after == expected, 'Unexpected model or hat data changed for ' + key)
-    check(before[start+1] == after[start+1], 'Topology changed for ' + key)
-    a, b = before[start][1], after[start][1]
+    # Both models end in a cap draw. Extra hair masks can shift its block index.
+    check([tag for tag, _ in after[-3:]] == ['MVTX', 'MIDX', 'MDAT'], 'Missing cap')
+    check(before[-2] == after[-2], 'Topology changed for ' + key)
+    a, b = (list(rigid.SKINNED.iter_unpack(blocks[-3][1])) for blocks in (before, after))
     check(len(a) == len(b) and a != b, 'Expected a refitted cap for ' + key)
-    for u, v in zip(rigid.SKINNED.iter_unpack(a), rigid.SKINNED.iter_unpack(b)):
+    for u, v in zip(a, b):
         check(u[3:5] == v[3:5] and u[6:] == v[6:], 'UVs or skinning changed for ' + key)
-        # The first blended ring shares normals with the reshaped fixed row.
-        weight = sum(w for j, w in zip(u[-8:-4], u[-4:]) if j == 1)
-        if weight:
-            check(u[:3] == v[:3], 'Moving vertex shifted for ' + key)
-        if weight > 1:
-            check(u[5] == v[5], 'Loose fabric shading changed for ' + key)
+    profile = fit['profile']
+    geometry = hat.mesh(profile)
+    fitted = drape.apply(*geometry, fit)
+    if key in SHORTER:
+        n = len(hat._crown(profile).points)
+        m = len(hat._pom(profile).points)
+        check(a[n:-m] == b[n:-m], 'Cuff changed for ' + key)
+        cuff = max(v[2] for v in a[n:-m])
+        old, new = [max(v[2] for v in cap[:n])-cuff for cap in (a, b)]
+        check(new < .90*old, 'Crown still too tall for ' + key)
+        drop = a[-1][2] - b[-1][2]
+        check(drop > 0, 'Pom should hang lower for ' + key)
+        print(f'{key} crest above fur {old:.3f} -> {new:.3f}, pom down {drop:.3f}')
+    if key == 'hero_necro':
+        n = len(hat._crown(profile).points)
+        m = len(hat._pom(profile).points)
+        check(min(v[0] for v in b[n:-m]) < min(v[0] for v in a[n:-m])-1.,
+              'Graves needs more rear coverage')
 
     phys = kvread.loads(dict(after)['PHYS'])
     pivot, end, _, _ = mechanism(phys['m_pFeModel'], '')
@@ -63,11 +68,11 @@ def clearance(package, folder, fits):
         if result['hits'] or result['sweep_gap'] <= 0:
             failures.append(key + suffix)
     check(not failures, 'Review swing clearance on ' + ', '.join(failures))
-    print('All 17 fits clear at 128 deflections each with positive pom bounds.')
+    print(f'All {len(SWING_FITS)} fits clear at 128 deflections each with positive pom bounds.')
 
 
-def compare(base, candidate, folder):
-    check(hashlib.sha256(base.read_bytes()).hexdigest() == BASE, 'Expected the merged R12 VPK')
+def compare(base, candidate, folder, heroes):
+    check(hashlib.sha256(base.read_bytes()).hexdigest() == BASE, 'Expected the merged R13 VPK')
     old, new = Models(base), Models(candidate)
     check(old.directory.keys() == new.directory.keys() and len(old.directory) == 57,
           'Resource inventory changed')
@@ -75,10 +80,17 @@ def compare(base, candidate, folder):
     expected = {fits[key]['path']: key for key in CHANGED}
     changed = {path for path in old.directory if old.read(path) != new.read(path)}
     check(changed == expected.keys(), f'Unexpected revision paths {changed ^ expected.keys()}')
-    for path, key in expected.items():
-        before, after = [list(s2.blocks(pkg.read(path))) for pkg in (old, new)]
-        check_hat(before, after, key, fits[key])
-    print('55 identical resources. Only two hat fits and their bounds changed. Moving positions preserved.')
+    with ZipFile(heroes) as stock:
+        for path, key in expected.items():
+            fit = fits[key]
+            # Rebuild from the pinned stock model to include the derived bend rig,
+            # draw bounds and reviewed alternates, independent of the export.
+            raw = build.read_entry(stock, path)
+            rebuilt = build.attach(raw, key, path, fit, hat.mesh(fit['profile']))[path]
+            check(new.read(path) == rebuilt, 'Unexplained packed differences for ' + key)
+            before, after = [list(s2.blocks(pkg.read(path))) for pkg in (old, new)]
+            check_hat(before, after, key, fit)
+    print('51 identical resources. Only the six requested hero models changed.')
     clearance(new, folder, fits)
 
 
@@ -87,5 +99,6 @@ if __name__ == '__main__':
     parser.add_argument('base', type=Path)
     parser.add_argument('candidate', type=Path)
     parser.add_argument('folder', type=Path, help='Full model export of the candidate')
+    parser.add_argument('--heroes', required=True, type=Path, help='Original hero archive')
     args = parser.parse_args()
-    compare(args.base, args.candidate, args.folder)
+    compare(args.base, args.candidate, args.folder, args.heroes)

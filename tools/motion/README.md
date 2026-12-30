@@ -3,7 +3,7 @@
 Run from the Santa Hats project root. Use the same Python environment as the builder and a C++17 compiler. The Mac launcher uses Xcode’s SDK and builds the triangle tester in a temporary directory. The only other inputs are the packaged VPK and a full model export from that same VPK.
 
 ```sh
-VPK=deadlock-santa-hats-r13.vpk
+VPK=deadlock-santa-hats-r14.vpk
 mkdir -p private
 MODELS=$(mktemp -d "$PWD/private/motion.XXXXXXXX")
 "$S2V" -i "$VPK" -o "$MODELS" -e vmdl_c --gltf_export_format glb --threads 4
@@ -28,12 +28,12 @@ The first pass includes the active body and available head variants, visible equ
 With `S2V` set to the Source 2 Viewer CLI executable, run the following from the repository root. The tester exports just the required clips into a temporary directory. It uses the same compiler and Python environment as the swing test.
 
 ```sh
-sh tools/motion/run.sh --poses deadlock-santa-hats-r13.vpk
+sh tools/motion/run.sh --poses deadlock-santa-hats-r14.vpk
 ```
 
 [verify_poses.py](verify_poses.py) reads the packaged draw, checking the exported positions against its vertex buffer and the packed triangle order and skin weights against the mesh template. It skins the visible full-detail body in the attachment joint’s rest frame. The owl and carried turret appear alongside the default body. Each clip uses the union of its channel times.
 
-The test requires all **2,654 key times in 56 clips**. A single contact with the loose crown or pom at neutral fails. At 1,930 of those times, the test also requires clearance in 12 directions at full travel for Bebop, Calico, Ivy, Graves, Mirage, Nurse Harrow and Paige. For Bebop’s cast and Calico’s jump, each of the 20 intervals per clip also gets seven intermediate poses with the same 12 directions. The interpolation uses linear translation and scale and shortest-arc rotation. Report authored keys and intermediate poses separately.
+The test requires all **2,670 key times in 57 clips**. A single contact with the loose crown or pom at neutral fails. At 2,049 of those times, the test also requires clearance in 12 directions at full travel for Bebop, Calico, Ivy, Graves, Mirage, Nurse Harrow, Paige, Celeste and Lady Geist. For Bebop’s cast and Calico’s jump, each of the 20 intervals per clip also gets seven intermediate poses with the same 12 directions. Lady Geist’s slide recovery adds seven intermediate poses to each of its 15 intervals. The interpolation uses linear translation and scale and shortest-arc rotation. Report authored keys and intermediate poses separately.
 
 The default Bebop mesh has no front gun. A separate stress test adds the front gun alone and checks the whole cast at 32 subdivisions per interval, yielding 641 times at neutral and 48 full swing directions. This deliberately forces an optional body group into the cast. It does not predict when the game shows it.
 
@@ -64,10 +64,10 @@ The stud’s cap and shaft are rigid parts of the shoulder plate. At the last ke
 
 ## Revision check
 
-Keep the merged R12 VPK in an unloaded location. Run this after exporting the candidate into `$MODELS` as above.
+Keep the merged R13 VPK in an unloaded location and set `HEROES` to the original hero ZIP used by the builder. Run this after exporting the candidate into `$MODELS` as above.
 
 ```sh
-sh tools/motion/run.sh --revision private/deadlock-santa-hats-r12.vpk "$VPK" "$MODELS"
+sh tools/motion/run.sh --revision private/deadlock-santa-hats-r13.vpk "$VPK" "$MODELS" --heroes "$HEROES"
 ```
 
-[verify_revision.py](verify_revision.py) requires the merged R12 digest, the same 57 paths and exactly two changed models. Starting from each old model’s joints, the check regenerates the cap and its bounds. All other model blocks must match the rollback exactly. The cap keeps its topology, UVs, skinning and every weighted position. Recomputed surface shading can extend to the first blended ring, where the tip weight is one out of 255. Pivot and tip must match the new mesh. All 17 regression fits must clear 32 directions at four nonzero displacements with positive conservative pom clearance. Use [original-model verification](../README.md) separately for the stock resources and approved headwear masks.
+[verify_revision.py](verify_revision.py) requires the merged R13 digest, the same 57 paths and exactly six changed models. It rebuilds those models from the pinned originals and checks the packed bytes, cap topology, UVs, weights and joint endpoints. Bebop and Calico must keep the R13 cuff, lower the pom and reduce the crest above the highest fur by more than 10%. Graves’s rear cuff must reach at least one unit farther back. All 18 regression fits must clear 32 directions at four nonzero displacements with positive conservative pom clearance. Run [original-model verification](../README.md) separately to check all stock draws against the independent triangle masks.
