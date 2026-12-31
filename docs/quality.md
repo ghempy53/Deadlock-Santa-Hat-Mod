@@ -1,4 +1,6 @@
-# Santa Hats R14 · Fit review
+# Santa Hats R15 · Fit review
+
+R15 retains the R14 fit scores. Only Bebop’s rear cable visibility changed. The [cable check](validation.md#bebops-rear-cable) still needs confirmation on Windows.
 
 **92 of 92 attachments reached 9.5 in offline review.** The 16 additional mesh presets share their parent fit and are excluded from this count. [Verification and limits](validation.md) give the evidence behind the ratings.
 
@@ -15,7 +17,7 @@ The **Contacts** column gives the number of sampled times with neutral contact, 
 | Abrams | 9.7 | 9.5 | 9.6 | 9.6 | 10 | 9.5 | 9.7 | 9.6 | 0 / 0 / 88 | More lift clears the collar even at the sampled swing limits. The inner roll covers the nape. |
 | Apollo | 9.6 | 9.6 | 9.9 | 9.4 | 10 | 9.9 | 9.1 | 9.6 | 0 / 57 / 57 | Approved longer swing remains visible. Six of 128 fixed-head tests touch the body at high travel. |
 | Baba | 9.6 | 9.6 | 9.6 | 9.6 | 10 | 9.7 | 9.4 | 9.5 | 0 / 3 / 67 | Lined the brow and raised the fold above the collar. All 121 idle keys clear at neutral. Three forced contacts remain in the broader sample. |
-| Bebop | 9.6 | 9.7 | 9.5 | 9.6 | 10 | 9.6 | 9.5 | 9.5 | 0 / 0 / 110 | Lower, fuller fold and a lower pom with a tighter swing. The stud can show briefly between cast keys, and the shoulder can still hide the cuff. |
+| Bebop | 9.6 | 9.7 | 9.5 | 9.6 | 10 | 9.6 | 9.5 | 9.5 | 0 / 0 / 110 | The rear loop is hidden under the unchanged R14 hat. The stud can show briefly between cast keys, and the shoulder can still hide the cuff. |
 | Billy | 9.6 | 9.6 | 9.7 | 9.4 | 10 | 9.7 | 9.7 | 9.6 | 0 / 0 / 45 | Lined the ear gap and moved the pom behind the horn. Horns remain visible through the crown. All 128 swing samples clear at full travel. |
 | Calico | 9.7 | 9.7 | 9.6 | 9.6 | 10 | 9.6 | 9.5 | 9.5 | 0 / 0 / 110 | The crown bends earlier above the bun on both presets. Total ear exposure fell at takeoff, though its brief peak rose. |
 | Celeste | 9.7 | 9.6 | 9.7 | 9.6 | 10 | 9.5 | 9.3 | 9.5 | 0 / 0 / 65 | The ponytail, bow and tail ornaments are hidden. The cuff covers the back and arches at the horn. A tighter swing clears the sampled zipline poses. |

@@ -171,6 +171,7 @@ def frames(doc, read, clip, divisions=1):
 def scene(doc, read, active, suffix='', key=None):
     selected, ears = [], []
     joints = [doc['nodes'][j]['name'] for j in doc['skins'][0]['joints']]
+    cable = joints.index('headCable_jiggle') if key == 'hero_bebop' else None
     shoulder = np.array([name.startswith(('shoulder', 'armUpperAtClavicle')) for name in joints])
     ear = np.array([name.startswith(('cat_ear_0_', 'cat_ear_1_')) for name in joints])
     vertices, triangles, influences = [], [], []
@@ -203,6 +204,10 @@ def scene(doc, read, active, suffix='', key=None):
             check(np.all(total > 0), 'Unbound body vertex')
             weight /= total
             if key == 'hero_bebop':
+                # The original vertices and physics stay in the model. No rendered
+                # face can follow the rear cable, even at full jiggle displacement.
+                follows_cable = ((joint == cable) & (weight > 0)).any(axis=1)
+                check(not follows_cable[faces[live]].any(), 'Visible rear cable on Bebop')
                 # Classify each triangle by mean influence from the plates and upper arm.
                 influence = (shoulder[joint] * weight).sum(axis=1)
                 selected.append(influence[faces[live]].mean(axis=1) > .5)

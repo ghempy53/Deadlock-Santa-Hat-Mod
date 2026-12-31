@@ -6,9 +6,9 @@ The [player guide](../README.md) covers installation. The [build guide](../tools
 
 ## Current review
 
-R14 covers Bebop, Calico, Graves, Lady Geist, Celeste and Paige. Merged R13 at `568e5b7` is the verified rollback. Windows screenshots showed tall standing silhouettes on Bebop and Calico, the comb on Geist and the rear ponytails on Celeste and Paige. The player also requested more rear coverage for Graves. Live R14 movement still needs Windows testing. The player merges and installs manually. Verify the merged download before recommending it.
+The player approved the R14 fits on Windows and reported clipping at the back of Bebop’s head in third person. R15 targets only that cable. Merged R14 at `d1f35f9` is the verified rollback. The player merges and installs manually. Verify the merged download before recommending it.
 
-The [revision check](../tools/motion/README.md#revision-check) compares every resource with R13. The two shorter hats retain their complete cuff streams. The new bends run before normal generation and move each pom with its knot. Check Bebop’s shoulder between cast keys 11 and 12 and Calico’s ear at takeoff. See the [measurements and tradeoffs](validation.md#cast-and-jump).
+The [revision check](../tools/motion/README.md#revision-check) locks every other resource and the complete R14 hat. Check the [rear cable](validation.md#bebops-rear-cable) separately from the shoulder stud at cast keys 11 and 12. Windows still needs to confirm the rear view during movement.
 
 ## Where to make a change
 
@@ -51,6 +51,10 @@ The builder compares Apollo and Victor with their exact Round 3 base placements.
 [Hair selectors](../source/hair.py) operate on connected pieces of specific draws. Keep the full stock buffers and use [alternate indices](../source/headwear.py) on the reviewed meshes. Paige’s tie and ponytail occupy different draws of one stream, alongside the glasses. Celeste needs three separate streams at each detail level. Her horn, top hair and earrings stay visible. Lady Geist’s comb is in the clothes draw. Preserve the neighboring earrings.
 
 Pin each complete replacement stream and check the changed triangles independently in [verify_original.py](../tools/verify_original.py). Inspect the original, the cut without the hat and the finished model from front and rear. Include Celeste’s zipline and Lady Geist’s slide recovery in any motion change. A standing pose missed both contacts during R14 development.
+
+### Bebop’s head cable
+
+The rear loop and the hinge below it share draw 4 of `bebop_head.vmat` on `body`, `body_lod1` and `body_lod2`. The [selector](../source/hair.py) finds the loop from its highest point and follows its connected faces through the UV seams to both ends. On a new export, independently find the component containing vertices weighted to `headCable_jiggle`. Check its bounds and the separate hinge before updating either set of digests. Inspect both with the hat hidden. Keep the stock cable joint and its physics.
 
 ### Graves and Rat King
 

@@ -40,6 +40,22 @@ def paige_tie(xyz, ix, lod):
     return _rear_islands(xyz, ix, -3)
 
 
+def bebop_cable(xyz, ix, lod):
+    """Only the loop above the rear housing moves with headCable_jiggle."""
+    labels = wraith.islands(xyz, ix)
+    # The tip identifies the whole cable, including its rigid ends. Leave
+    # the smaller hinge beneath it and the rest of the head draw intact.
+    tips = np.unique(labels[xyz[ix, 2].max(axis=1) > 105.85])
+    if len(tips) != 1:
+        raise ValueError('Expected one Bebop head cable')
+    mask = labels == tips[0]
+    loop = xyz[ix[mask]]
+    if (loop[:, :, 0].min() < -2.8 or loop[:, :, 0].max() > 2.1
+            or np.abs(loop[:, :, 1]).max() > 1.3 or loop[:, :, 2].min() < 100.3):
+        raise ValueError('Bebop cable extends outside the rear housing')
+    return mask
+
+
 def geist_pin(xyz, ix, lod):
     # The nine islands of the green comb sit high on the right temple.
     # Select whole pieces of the clothes draw only. Earrings hang below.
@@ -54,6 +70,15 @@ def geist_pin(xyz, ix, lod):
 # Each index buffer maps draw numbers to selectors and pins the full output
 # at every level. Paige shares one buffer across all six draws of the head.
 TRIMS = {
+    'models/heroes_staging/bebop/bebop.vmdl_c': (
+        '4a28bec1814c68ece29700a58ffc196919d8a7c95f83bc6ef37963d435e9b30a',
+        'body', {
+            4: ({4: bebop_cable}, (
+                '08f7aa2b5b3ec41163b9050c694de2f2e0bdce16e1f2078866dce92bab3c23f1',
+                '57dcbf5c97c5e04f4d265378ae86efc05e7180e3c62d02ee27d18cf31b0bdd59',
+                '505d5e215d2b6917dfbaac1ff11cc919b1e8efa2cad92681c9572a7817d98349',
+            )),
+        }),
     'models/heroes_wip/geist/geist.vmdl_c': (
         '2ba25ecd98ec6503c46e1aab3de9b895ba2fce8055cb205c27355b42c74de1b7',
         'ghost', {

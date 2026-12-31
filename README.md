@@ -4,11 +4,11 @@
 
 A Deadlock mod jollifying everything possible in the game with Santa hats!
 
-**R14 · Windows playtest needed**
+**R15 · Bebop rear cable fix**
 
 One cosmetic package covers all 44 heroes in the supported roster, including separate fits for Mo and Krill. Look for tiny hats on McGinnis’s turret, Rat King’s biting mouse, Sinclair’s rabbit and Spectral Assistant, and Solomon’s chess pieces.
 
-R14 changes six hats. Bebop and Calico have shorter, softer folds. Graves’s hat sits farther back. Lady Geist’s hat now follows her hair without the green comb. Celeste and Paige have shorter hairstyles under lower cuffs. Celeste keeps her horn and top curls, and Paige keeps her glasses.
+R15 hides the small metal loop that could poke through the back of Bebop’s hat in third person. His hat keeps its R14 shape and movement. Every other hero is unchanged.
 
 Bebop’s shoulder stud and the cat’s ear on Calico can still show briefly in motion. Skins that replace the same models can conflict.
 
@@ -16,10 +16,10 @@ Bebop’s shoulder stud and the cat’s ear on Calico can still show briefly in 
 
 ## Install on Windows
 
-1. Open [deadlock-santa-hats-r14.vpk](deadlock-santa-hats-r14.vpk) and choose **Download raw file**. The full file is **282,245,716 bytes**. A tiny text file is a Git LFS pointer and will not load.
+1. Open [deadlock-santa-hats-r15.vpk](deadlock-santa-hats-r15.vpk) and choose **Download raw file**. The full file is **282,321,060 bytes**. A tiny text file is a Git LFS pointer and will not load.
 2. Close Deadlock. In Steam, right-click Deadlock and choose **Manage → Browse local files**. Open `game\citadel\addons` in your existing mod setup.
 3. Move older Santa Hats packages outside the loaded folders for rollback. Put this VPK in your previous Santa Hats slot. Keep other mods in their own slots.
-4. In a private Sandbox, watch Calico from behind as she jumps. Check whether the shorter hat covers her bun without catching on the cat’s ear. If it exposes the bun or detaches, stop and restore R13.
+4. In a private Sandbox, run and turn as Bebop. Watch the red fabric just above the back of the white cuff for a flash of metal. If it still happens, keep a short clip and restore R14.
 
 To uninstall, close the game and remove this package. Restore your previous version if needed. No changes to game scripts or UI files are required.
 
