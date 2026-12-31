@@ -9,6 +9,21 @@ import headwear
 
 
 class HeadwearTests(unittest.TestCase):
+    def test_bebop_cable_preserves_hinge_and_rejects_a_joined_housing(self):
+        # UV seam between the moving loop and its rigid end, then a separate hinge.
+        xyz = np.array([[-2,0,106], [-1,1,105], [-1,0,103],
+                        [-1,0,103], [-1,1,105], [1,0,100.5],
+                        [0,0,101], [0,1,101], [1,1,100.5]], float)
+        faces = np.arange(9).reshape(3, 3)
+        np.testing.assert_array_equal(hair.bebop_cable(xyz, faces, 0), [True, True, False])
+        xyz[6] = xyz[5]
+        xyz[7, 2] = 95
+        with self.assertRaises(ValueError):
+            hair.bebop_cable(xyz, faces, 0)
+        xyz[0, 2] = 105
+        with self.assertRaises(ValueError):
+            hair.bebop_cable(xyz, faces, 0)
+
     def test_tails_preserve_connected_scalp(self):
         xyz = np.array([[-8,0,82], [-5,1,82], [-6,0,80],
                         [-8,2,82], [-5,3,82], [-6,2,80],

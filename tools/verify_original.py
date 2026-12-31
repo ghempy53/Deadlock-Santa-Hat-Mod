@@ -82,6 +82,14 @@ HEADWEAR = {
 
 # Independent draw masks. Only the listed islands can collapse to zero.
 TRIMS = {
+    'models/heroes_staging/bebop/bebop.vmdl_c': ('body', {
+        # Connected components containing headCable_jiggle weights, 360 / 108 / 34 faces.
+        4: (4, 'bebop_head.vmat', (
+            '8bb4f39eb33560002701d4e306a52ba52bfa0088d69538936ebb1cfb12600149',
+            'a7bd9e3b2df81c47db3955cfa788c92b8dbf3a9f0db89c3c36ae879a46cf3d1f',
+            '6a9e4c26fd4730a000f10d11ce5aa6a829d415e6bd64361606e604becdc49bc6',
+        )),
+    }),
     'models/heroes_wip/geist/geist.vmdl_c': ('ghost', {
         3: (3, 'geist_clothes.vmat', (
             'cb062fd54be784cb5f95c419b7461b231cd0e166b9d27132e11d3f7925e69dca',
